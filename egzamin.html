@@ -1,0 +1,58 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Egzamin ósmoklasisty – testy próbne online | Mądrzaki</title>
+<meta name="description" content="Próbny egzamin ósmoklasisty online: matematyka, polski, angielski. Test na czas i omówienie błędów na końcu.">
+<link rel="stylesheet" href="mz.css"><link rel="icon" href="ikona.svg"></head><body>
+<main class="wrap">
+<div class="hero"><span class="pill">🎯 Egzamin ósmoklasisty</span><h1>Mini-arkusz na czas</h1><p class="mut">Zadania zamknięte jak na prawdziwym egzaminie. Odpowiadasz bez podpowiedzi, a na końcu dostajesz wynik i omówienie każdego błędu. Każdy arkusz jest losowany od nowa.</p></div>
+<div id="pick" class="grid">
+ <button class="card" data-e="m" style="cursor:pointer;text-align:left;font:inherit;color:inherit"><div class="ic">🧮</div><h3>Matematyka</h3><p>15 zadań · 30 minut</p><span class="tag" id="bm"></span></button>
+ <button class="card" data-e="p" style="cursor:pointer;text-align:left;font:inherit;color:inherit"><div class="ic">📖</div><h3>Język polski</h3><p>15 zadań · 20 minut</p><span class="tag" id="bp"></span></button>
+ <button class="card" data-e="a" style="cursor:pointer;text-align:left;font:inherit;color:inherit"><div class="ic">🇬🇧</div><h3>Angielski</h3><p>20 zadań · 20 minut</p><span class="tag" id="ba"></span></button>
+</div>
+<div id="game" style="margin-top:16px"></div>
+<div class="card" style="margin-top:20px"><h3>Jak wygląda prawdziwy egzamin?</h3><p class="mut">Polski trwa 120 min, matematyka 100 min, język obcy 90 min (dla uczniów z dostosowaniami dłużej). Są zadania zamknięte i otwarte. Tu ćwiczysz szybkie zadania zamknięte, żeby wyrobić tempo i wyłapać luki.</p></div>
+</main>
+<script src="mz.js"></script><script src="mat-gen.js"></script><script src="ang-dane.js"></script>
+<script>
+const POL=[
+['Który wyraz jest zapisany poprawnie?',['chamak','hamak','hamag','chamag'],1,'Hamak piszemy przez „h”.'],
+['Wskaż poprawny zapis (chodzi o wodę):',['może','morze','mórze','możże'],1,'Morze (woda) – „rz” wymienia się na „r”: morski.'],
+['Wskaż poprawną formę:',['wziąść','wziąźć','wziąć','wzionć'],2,'Poprawnie: wziąć (wezmę).'],
+['Wskaż poprawną formę:',['poszłem','poszedłem','poszełem','poszedem'],1,'Poprawnie: poszedłem.'],
+['„Nie” z czasownikiem piszemy:',['łącznie','rozdzielnie','z łącznikiem','zależnie od znaczenia'],1,'Nie z czasownikami – rozdzielnie (wyjątki: nienawidzić, niepokoić…).'],
+['„Nie” z przymiotnikiem w stopniu równym piszemy zwykle:',['łącznie','rozdzielnie','z łącznikiem','wielką literą'],0,'Np. niebieski, nieładny – łącznie.'],
+['W zdaniu „Szybko biegnący chłopiec wygrał” wyraz „biegnący” to:',['imiesłów przymiotnikowy czynny','imiesłów przysłówkowy współczesny','przymiotnik','czasownik w czasie przeszłym'],0,'Końcówka -ący → imiesłów przymiotnikowy czynny.'],
+['„Wróciwszy do domu, zjadł obiad” – „wróciwszy” to:',['imiesłów przysłówkowy uprzedni','imiesłów przysłówkowy współczesny','imiesłów bierny','rzeczownik'],0,'Końcówka -łszy/-wszy → uprzedni.'],
+['„Morze szumiało jak tysiąc dzwonów” – to przykład:',['porównania','metafory','epitetu','onomatopei'],0,'Słowo „jak” wskazuje na porównanie.'],
+['„Złote serce” to przykład:',['metafory','porównania','apostrofy','wyliczenia'],0,'Przenośnia – serce nie jest ze złota.'],
+['„O Litwo, ojczyzno moja!” – to:',['apostrofa','ironia','pytanie retoryczne','hiperbola'],0,'Bezpośredni zwrot do kogoś/czegoś – apostrofa.'],
+['„Szum, trzask, bum” to przykłady:',['onomatopei','neologizmów','archaizmów','eufemizmów'],0,'Wyrazy dźwiękonaśladowcze.'],
+['Autorem „Pana Tadeusza” jest:',['Adam Mickiewicz','Juliusz Słowacki','Henryk Sienkiewicz','Bolesław Prus'],0,'Epopeja narodowa Adama Mickiewicza (1834).'],
+['Autorem „Balladyny” jest:',['Juliusz Słowacki','Adam Mickiewicz','Aleksander Fredro','Jan Kochanowski'],0,'Dramat romantyczny Juliusza Słowackiego.'],
+['„Zemstę” napisał:',['Aleksander Fredro','Henryk Sienkiewicz','Stefan Żeromski','Adam Mickiewicz'],0,'Komedia Aleksandra Fredry.'],
+['Bohaterem „Opowieści wigilijnej” jest:',['Ebenezer Scrooge','Mały Książę','Tomek Sawyer','Staś Tarkowski'],0,'Dickens, przemiana skąpca Scrooge’a.'],
+['Kto jest autorem „Małego Księcia”?',['Antoine de Saint-Exupéry','Charles Dickens','J.R.R. Tolkien','Ferenc Molnár'],0,'Francuski pisarz i lotnik.'],
+['„Kamienie na szaniec” opowiadają o:',['harcerzach Szarych Szeregów','powstaniu styczniowym','I wojnie światowej','szlachcie sarmackiej'],0,'Alek, Rudy i Zośka – okupacja niemiecka.'],
+['Ballada łączy cechy:',['liryki, epiki i dramatu','tylko epiki','tylko liryki','komedii i tragedii'],0,'Ballada to gatunek synkretyczny.'],
+['Wskaż zdanie złożone podrzędnie:',['Wiem, że przyjdziesz.','Przyszedł i usiadł.','Pada deszcz, ale jest ciepło.','Czytał lub słuchał muzyki.'],0,'Zdanie „że przyjdziesz” jest podrzędne (dopełnieniowe).'],
+['W zdaniu „Mama upiekła pyszne ciasto” podmiotem jest:',['mama','upiekła','ciasto','pyszne'],0,'Kto upiekł? – mama.'],
+['Która forma jest poprawna?',['w każdym bądź razie','w każdym razie','w każdym bądź razie razie','bądź co bądź razie'],1,'Poprawnie: w każdym razie / bądź co bądź.'],
+['Wskaż poprawną formę:',['tą książkę','tę książkę','te książkę','tom książkę'],1,'Biernik: (widzę) tę książkę.'],
+['Synonimem słowa „roztropny” jest:',['rozsądny','roztargniony','rozgniewany','rozrzutny'],0,'Roztropny = mądry, rozsądny.'],
+['Związek frazeologiczny „mieć muchy w nosie” oznacza:',['być w złym humorze','być chorym','mieć dużo pracy','być głodnym'],0,'Być obrażonym, w złym humorze.'],
+['„Syzyfowa praca” to praca:',['ciężka i bezowocna','dobrze płatna','szybka','zespołowa'],0,'Z mitu o Syzyfie.'],
+['Rozprawka musi zawierać:',['tezę lub hipotezę i argumenty','dialog','opis przyrody','zakończenie z morałem bajki'],0,'Teza/hipoteza, argumenty z przykładami, wnioski.'],
+['Który wyraz zapisano poprawnie?',['nóżka','nużka','nożka','nóska'],0,'Nóżka – „ó” wymienia się na „o”: noga.'],
+];
+function plQs(){return MZ.shuf(POL).slice(0,15).map(([q,o,a,ex])=>{const opts=MZ.shuf(o);return{q,opts,a:opts.indexOf(o[a]),ex}})}
+function matQs(){const T=[MAT[6].topics,MAT[7].topics,MAT[8].topics];const all=[];T.forEach(t=>Object.values(t).forEach(g=>all.push(g)));
+ return MZ.shuf(all).concat(MZ.shuf(all)).slice(0,15).map(g=>toMC(g()))}
+function anQs(){return MZ.shuf([...angQs('A2','g',6),...angQs('B1','g',7),...angQs('A2','w',3),...angQs('B1','w',4)])}
+const E={m:[matQs,1800],p:[plQs,1200],a:[anQs,1200]};
+const pick=document.getElementById('pick'),game=document.getElementById('game');
+function badges(){const b=MZ.load('exam',{});['m','p','a'].forEach(k=>document.getElementById('b'+k).textContent=b[k]!=null?'Najlepiej: '+b[k]+'%':'Nie pisano')}
+function start(k){pick.classList.add('hide');scrollTo(0,0);const qs=E[k][0]();
+ MZ.quiz(game,qs,{exam:1,time:E[k][1],again:()=>start(k),back:()=>{game.innerHTML='';pick.classList.remove('hide');badges()},
+  onEnd:(ok,n)=>{const b=MZ.load('exam',{});const p=Math.round(ok/n*100);if(!(b[k]>=p)){b[k]=p;MZ.save('exam',b)}}})}
+document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>start(b.dataset.e));badges();
+</script></body></html>

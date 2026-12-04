@@ -1,0 +1,28 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matematyka szkolna klasy 4–8 – ćwiczenia | Mądrzaki</title>
+<meta name="description" content="Darmowe ćwiczenia z matematyki dla klas 4–8: ułamki, procenty, równania, potęgi, Pitagoras. Nieskończenie wiele zadań z wyjaśnieniem.">
+<link rel="stylesheet" href="mz.css"><link rel="icon" href="ikona.svg"></head><body>
+<main class="wrap">
+<div class="hero"><span class="pill">🧮 Matematyka szkolna</span><h1>Ćwicz matmę na swoim poziomie</h1><p class="mut">Wybierz klasę i temat. Każda seria to 10 nowych zadań z wyjaśnieniem. Ułamki wpisuj jako <b>3/4</b>, liczby dziesiętne z przecinkiem.</p></div>
+<div id="pick">
+ <h2>1. Klasa</h2><div class="chips" id="kl"></div>
+ <h2>2. Temat</h2><div class="grid" id="tp"></div>
+</div>
+<div id="game" style="margin-top:16px"></div>
+</main>
+<script src="mz.js"></script><script src="mat-gen.js"></script>
+<script>
+let K=MZ.load('kl',7);
+const kl=document.getElementById('kl'),tp=document.getElementById('tp'),game=document.getElementById('game'),pick=document.getElementById('pick');
+function drawK(){kl.innerHTML=[4,5,6,7,8].map(k=>`<button class="chip ${k==K?'on':''}" data-k="${k}">Klasa ${k}</button>`).join('');
+ kl.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{K=+b.dataset.k;MZ.save('kl',K);drawK();drawT()})}
+function drawT(){const best=MZ.load('best',{});const T=Object.keys(MAT[K].topics);
+ tp.innerHTML=[...T,'🎲 Mieszanka z całej klasy'].map(t=>{const b=best[K+'|'+t];return `<button class="card" style="cursor:pointer;text-align:left;font:inherit;color:inherit" data-t="${t}"><h3>${t}</h3><p>${b!=null?'Najlepszy wynik: '+b+'/10 '+(b>=9?'🏆':b>=7?'⭐':''):'Jeszcze nie ćwiczone'}</p></button>`}).join('');
+ tp.querySelectorAll('button').forEach(b=>b.onclick=()=>start(b.dataset.t))}
+function start(t){const T=MAT[K].topics,keys=Object.keys(T);
+ const qs=Array.from({length:10},(_,i)=>(T[t]||T[keys[i%keys.length]])());
+ pick.classList.add('hide');scrollTo(0,0);
+ MZ.quiz(game,t in T?qs:MZ.shuf(qs),{again:()=>start(t),back:()=>{game.innerHTML='';pick.classList.remove('hide');drawT()},
+  onEnd:(ok)=>{const best=MZ.load('best',{});const k=K+'|'+t;if(!(best[k]>=ok)){best[k]=ok;MZ.save('best',best)}}})}
+drawK();drawT();
+</script></body></html>

@@ -1,0 +1,81 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finanse i dorosłe życie dla nastolatków | Mądrzaki</title>
+<meta name="description" content="Kieszonkowe, oszczędzanie, procent składany, pierwsza wypłata i jak nie dać się oszukać w sieci. Kalkulatory i quiz dla 10–17 lat.">
+<link rel="stylesheet" href="mz.css"><link rel="icon" href="ikona.svg">
+<style>.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.lab{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}.res{font-size:20px;font-weight:800;margin-top:14px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}</style></head><body>
+<main class="wrap">
+<div class="hero"><span class="pill">💰 Finanse i dorosłe życie</span><h1>Pieniądze bez tajemnic</h1><p class="mut">To, czego nie uczą w szkole: jak oszczędzać, ile naprawdę dostaniesz z wypłaty i jak rozpoznać oszusta.</p></div>
+<div class="tabs" id="tabs"><button class="chip on" data-t="b">🐷 Kieszonkowe</button><button class="chip" data-t="c">📈 Procent składany</button><button class="chip" data-t="w">💼 Pierwsza wypłata</button><button class="chip" data-t="q">🛡️ Nie daj się oszukać</button></div>
+
+<section id="t-b" class="card">
+<h2 style="margin-top:0">Plan na kieszonkowe</h2>
+<div class="two"><div><label class="lab">Kieszonkowe na tydzień (zł)</label><input type="number" id="b1" value="30"></div>
+<div><label class="lab">Ile wydajesz tygodniowo (zł)</label><input type="number" id="b2" value="20"></div>
+<div><label class="lab">Na co zbierasz?</label><input type="text" id="b3" value="słuchawki"></div>
+<div><label class="lab">Ile kosztuje (zł)</label><input type="number" id="b4" value="250"></div></div>
+<div class="res" id="bR"></div><p class="mut" id="bT"></p>
+<p class="mut">💡 Zasada „najpierw zapłać sobie”: od razu po otrzymaniu odłóż część (np. 20%), a wydawaj resztę – nie odwrotnie.</p>
+</section>
+
+<section id="t-c" class="card hide">
+<h2 style="margin-top:0">Procent składany – magia czasu</h2>
+<div class="two"><div><label class="lab">Wpłata na start (zł)</label><input type="number" id="c1" value="500"></div>
+<div><label class="lab">Dopłata co miesiąc (zł)</label><input type="number" id="c2" value="50"></div>
+<div><label class="lab">Oprocentowanie roczne (%)</label><input type="number" id="c3" value="5" step="0.1"></div>
+<div><label class="lab">Ile lat</label><input type="number" id="c4" value="10"></div></div>
+<label class="row" style="margin-top:10px;gap:8px"><input type="checkbox" id="c5" checked> Uwzględnij podatek od zysków (19%, „podatek Belki”)</label>
+<div class="res" id="cR"></div><svg id="cG" viewBox="0 0 600 220" style="width:100%;margin-top:10px"></svg>
+<p class="mut"><span style="color:#64748b">■</span> Twoje wpłaty &nbsp; <span style="color:var(--ok)">■</span> Zysk z odsetek. Odsetki kapitalizowane co miesiąc. Uwaga: inflacja zmniejsza realną wartość pieniędzy – to tylko symulacja.</p>
+</section>
+
+<section id="t-w" class="card hide">
+<h2 style="margin-top:0">Ile dostanę „na rękę”?</h2>
+<div class="two"><div><label class="lab">Wynagrodzenie brutto miesięcznie (zł)</label><input type="number" id="w1" value="4666"></div>
+<div><label class="lab">Rodzaj umowy</label><select id="w2"><option value="p">Umowa o pracę</option><option value="z">Umowa zlecenie – uczeń/student do 26 lat</option></select></div>
+<div><label class="lab">Wiek</label><select id="w3"><option value="m">Do 26 lat</option><option value="s">26 lat i więcej</option></select></div></div>
+<div class="res" id="wR"></div><table id="wT" style="margin-top:10px"></table>
+<p class="mut" style="font-size:13px">Obliczenie orientacyjne (2026): składki emerytalna 9,76%, rentowa 1,5%, chorobowa 2,45%, zdrowotna 9%; do 26 lat – „ulga dla młodych”, brak PIT do 85 528 zł przychodu rocznie; powyżej – PIT 12%, koszty 250 zł, kwota zmniejszająca 300 zł/mies. Uczeń lub student do 26 lat na umowie zlecenie nie płaci składek ani PIT. Przepisy mogą się zmienić – zawsze sprawdź pasek wypłaty.</p>
+</section>
+
+<section id="t-q"><div id="qz"></div></section>
+</main>
+<script src="mz.js"></script>
+<script>
+const $=id=>document.getElementById(id),zl=x=>x.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł';
+document.querySelectorAll('#tabs .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs .chip').forEach(x=>x.classList.toggle('on',x===b));['b','c','w','q'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));if(b.dataset.t==='q')quiz()});
+function bud(){const k=+$('b1').value||0,w=+$('b2').value||0,c=+$('b4').value||0,s=k-w;
+ if(s<=0){$('bR').textContent='⚠️ Wydajesz wszystko (albo więcej). Nie odłożysz nic.';$('bT').textContent='Spróbuj ograniczyć wydatki o kilka złotych – nawet 5 zł tygodniowo to 260 zł rocznie.';return}
+ const t=Math.ceil(c/s);$('bR').textContent=`Odkładasz ${zl(s)} tygodniowo → ${$('b3').value||'cel'} będzie Twój za ${t} tyg. (ok. ${Math.ceil(t/4.33)} mies.)`;
+ const s2=s+5,t2=Math.ceil(c/s2);$('bT').textContent=`Gdybyś odkładał(a) o 5 zł więcej, zajmie to ${t2} tyg. – o ${t-t2} tyg. krócej.`}
+['b1','b2','b3','b4'].forEach(i=>$(i).oninput=bud);bud();
+function comp(){const p=+$('c1').value||0,m=+$('c2').value||0,r=(+$('c3').value||0)/100/12,y=Math.min(60,Math.max(1,+$('c4').value||1)),tax=$('c5').checked;
+ let v=p,dep=p;const pts=[[0,p,p]];for(let i=1;i<=y*12;i++){v=v*(1+r)+m;dep+=m;if(i%12===0)pts.push([i/12,dep,v])}
+ const fin=pts[pts.length-1],gain=fin[2]-fin[1],net=tax?fin[1]+gain*.81:fin[2];
+ $('cR').innerHTML=`Po ${y} latach: <span style="color:var(--ok)">${zl(net)}</span><br><span class="mut" style="font-size:15px;font-weight:400">Wpłaciłeś ${zl(fin[1])}, odsetki ${tax?'po podatku ':''}to ${zl(net-fin[1])}.</span>`;
+ const W=600,H=200,mx=Math.max(...pts.map(x=>x[2]))||1,bw=W/pts.length;let g='';
+ pts.forEach(([t,d,val],i)=>{const hd=d/mx*H,hv=val/mx*H;g+=`<rect x="${i*bw+2}" y="${H-hv}" width="${bw-4}" height="${hv-hd}" fill="#4ade80"/><rect x="${i*bw+2}" y="${H-hd}" width="${bw-4}" height="${hd}" fill="#64748b"/>`;if(pts.length<=21||i%5===0)g+=`<text x="${i*bw+bw/2}" y="215" fill="#94a3b8" font-size="11" text-anchor="middle">${t}</text>`});
+ $('cG').innerHTML=g}
+['c1','c2','c3','c4','c5'].forEach(i=>$(i).oninput=comp);comp();
+function pay(){const b=+$('w1').value||0,u=$('w2').value,m=$('w3').value;let rows=[],net;
+ if(u==='z'){net=b;rows=[['Brutto',b],['Składki ZUS',0],['Podatek PIT',0]];if(m==='s'){$('wR').innerHTML='⚠️ Ta opcja dotyczy tylko osób do 26 lat. Wybierz „Do 26 lat” albo umowę o pracę.';$('wT').innerHTML='';return}}
+ else{const em=b*.0976,re=b*.015,ch=b*.0245,z=b-em-re-ch,zd=z*.09;let pit=0;if(m==='s'){pit=Math.max(0,Math.round(Math.round(z-250)*.12-300))}net=b-em-re-ch-zd-pit;
+  rows=[['Brutto',b],['Emerytalna 9,76%',-em],['Rentowa 1,5%',-re],['Chorobowa 2,45%',-ch],['Zdrowotna 9%',-zd],['Zaliczka PIT',-pit]]}
+ $('wR').innerHTML=`Na rękę: <span style="color:var(--ok)">${zl(net)}</span> <span class="mut" style="font-size:15px">(${b?Math.round(net/b*100):0}% brutto)</span>`;
+ $('wT').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td style="text-align:right">${zl(r[1])}</td></tr>`).join('')+`<tr><th>Netto</th><th style="text-align:right">${zl(net)}</th></tr>`}
+['w1','w2','w3'].forEach(i=>$(i).oninput=pay);pay();
+const Q=[
+['Dostajesz SMS: „Twoja paczka czeka, dopłać 1,29 zł” z linkiem. Co robisz?',['Nie klikam – sprawdzam w oficjalnej aplikacji kuriera','Klikam i płacę, to mała kwota','Przesyłam znajomym','Odpisuję SMS-em'],0,'To klasyczny phishing – mała dopłata ma wyłudzić dane karty lub logowanie do banku.'],
+['Kolega pisze na Messengerze: „Pilnie potrzebuję BLIK na 500 zł, oddam jutro”. Co robisz?',['Dzwonię do niego normalnie i pytam','Wysyłam kod BLIK','Wysyłam połowę','Podaję PIN'],0,'Konta często są przejmowane. Zawsze potwierdź prośbę o pieniądze rozmową telefoniczną.'],
+['Ktoś obiecuje 30% zysku miesięcznie bez ryzyka. To najpewniej:',['oszustwo lub piramida finansowa','dobra lokata','obligacje skarbowe','konto oszczędnościowe'],0,'Duży zysk zawsze idzie w parze z dużym ryzykiem. „Bez ryzyka i wysoki zysk” = czerwona flaga.'],
+['„Konsultant banku” dzwoni i prosi o zainstalowanie aplikacji do zdalnego pulpitu. Co robisz?',['Rozłączam się i dzwonię na numer z karty','Instaluję','Podaję login','Czytam mu kod z SMS'],0,'Bank nigdy nie prosi o instalację takich aplikacji ani o kody z SMS.'],
+['Co to jest inflacja?',['Wzrost cen – za te same pieniądze kupisz mniej','Spadek cen','Odsetki z lokaty','Podatek od zakupów'],0,'Przy inflacji 5% to, co kosztowało 100 zł, po roku kosztuje ok. 105 zł.'],
+['Co mówi wskaźnik RRSO przy pożyczce?',['Całkowity roczny koszt pożyczki z opłatami','Ile rat będzie','Kwotę pożyczki','Wysokość prowizji agenta'],0,'RRSO uwzględnia odsetki, prowizje i inne opłaty – porównuj pożyczki po RRSO.'],
+['Pożyczasz 1000 zł „za darmo”, ale prowizja wynosi 300 zł. Ile oddasz?',['1300 zł','1000 zł','1030 zł','700 zł'],0,'„Darmowa” pożyczka z prowizją wcale nie jest darmowa.'],
+['Gdzie bezpieczniej trzymać oszczędności na kilka lat?',['Konto oszczędnościowe, lokata lub obligacje skarbowe','Kryptowaluta polecona przez influencera','Pod materacem','U nieznajomego „inwestora”'],0,'Depozyty w bankach w Polsce są gwarantowane przez BFG do równowartości 100 000 euro.'],
+['Co to znaczy „żyć na kredyt”?',['Wydawać więcej niż się zarabia i pożyczać na bieżące wydatki','Oszczędzać co miesiąc','Mieć konto w banku','Płacić kartą'],0,'Pożyczanie na codzienne wydatki prowadzi do spirali zadłużenia.'],
+['Sklep internetowy ma ceny 70% niższe niż wszędzie, brak regulaminu i NIP-u. Co robisz?',['Nie kupuję – to prawdopodobnie fałszywy sklep','Kupuję szybko','Płacę przelewem na prywatne konto','Podaję dane karty'],0,'Sprawdź opinie, dane firmy (NIP, KRS) i czy płatność idzie przez znaną bramkę.'],
+['Masz 16 lat i chcesz dorobić w wakacje. Od ilu lat można podpisać umowę o pracę (pracę lekką)?',['Od 15 lat, za zgodą rodzica','Od 18 lat','Od 13 lat bez zgody','Od 12 lat'],0,'Osoba, która ukończyła 15 lat i szkołę podstawową, może pracować jako młodociany – za zgodą opiekuna.'],
+['Co to jest budżet?',['Plan przychodów i wydatków','Kredyt w banku','Rodzaj podatku','Konto oszczędnościowe'],0,'Budżet pokazuje, ile wpływa, ile wydajesz i ile możesz odłożyć.'],
+];
+function quiz(){MZ.quiz($('qz'),MZ.shuf(Q).slice(0,10).map(([q,o,a,ex])=>{const opts=MZ.shuf(o);return{q,opts,a:opts.indexOf(o[a]),ex}}),{again:quiz})}
+</script></body></html>

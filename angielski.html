@@ -1,0 +1,21 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Angielski A1–B2 – słówka i gramatyka | Mądrzaki</title>
+<meta name="description" content="Angielski dla 10–17 lat: słówka z wymową i gramatyka na poziomach A1, A2, B1, B2. Szybkie testy z wyjaśnieniem.">
+<link rel="stylesheet" href="mz.css"><link rel="icon" href="ikona.svg"></head><body>
+<main class="wrap">
+<div class="hero"><span class="pill">🇬🇧 Angielski</span><h1>Słówka i gramatyka od A1 do B2</h1><p class="mut">A1–A2 to szkoła podstawowa, B1 to poziom egzaminu ósmoklasisty, B2 to liceum i matura. Po każdej odpowiedzi usłyszysz poprawną wymowę.</p></div>
+<div id="pick"><h2>Poziom</h2><div class="chips" id="lv"></div>
+<div class="grid" style="margin-top:12px">
+ <button class="card" data-m="w" style="cursor:pointer;text-align:left;font:inherit;color:inherit"><div class="ic">📚</div><h3>Słówka</h3><p>10 słówek PL ↔ EN z wymową</p></button>
+ <button class="card" data-m="g" style="cursor:pointer;text-align:left;font:inherit;color:inherit"><div class="ic">✍️</div><h3>Gramatyka</h3><p>Uzupełnij zdanie – czasy, tryby, konstrukcje</p></button>
+</div></div>
+<div id="game" style="margin-top:16px"></div>
+</main>
+<script src="mz.js"></script><script src="ang-dane.js"></script>
+<script>
+let LV=MZ.load('lv','A2');const lv=document.getElementById('lv'),game=document.getElementById('game'),pick=document.getElementById('pick');
+function speak(t){try{const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,''));u.lang='en-GB';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function drawL(){lv.innerHTML=['A1','A2','B1','B2'].map(l=>`<button class="chip ${l==LV?'on':''}">${l}</button>`).join('');lv.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{LV=b.textContent;MZ.save('lv',LV);drawL()})}
+function start(m){pick.classList.add('hide');scrollTo(0,0);MZ.quiz(game,angQs(LV,m),{speak,again:()=>start(m),back:()=>{game.innerHTML='';pick.classList.remove('hide')}})}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>start(b.dataset.m));drawL();
+</script></body></html>
