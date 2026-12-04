@@ -26,18 +26,14 @@ function soroban(n,cols=4){const d=String(n).padStart(cols,'0').slice(-cols).spl
   s+=`<text x="${x}" y="245" fill="#e2e8f0" font-size="0"> </text>`});return s+'</svg>'}
 // ——— metody ———
 const M=[
-{id:'anzan',ic:'🧮',t:'Anzan – soroban w głowie',l:'Japonia',
- learn:()=>`<p>Japończycy uczą się liczyć na liczydle <b>soroban</b>, a potem… wyobrażają je sobie. To <b>anzan</b>. Każda kolumna to jedna cyfra:</p>
- <div class="ex">Górny koralik <span class="c3">● = 5</span>, każdy dolny <span class="c1">● = 1</span>. Liczy się koralik przysunięty do belki.</div>${soroban(2706)}
- <p class="mut" style="text-align:center">Tak wygląda <b>2706</b>: 2 = dwa dolne · 7 = <span class="c3">5</span>+<span class="c1">2</span> · 0 = nic · 6 = <span class="c3">5</span>+<span class="c1">1</span></p>
- <div class="ex">Dodawanie: zamiast liczyć, <b>przesuwasz koraliki w wyobraźni</b>. Gdy brakuje miejsca, używasz „przyjaciół”:<br><span class="c2">+4</span> = dodaj <span class="c3">5</span>, odejmij <span class="c1">1</span> · <span class="c2">+9</span> = dodaj <span class="c4">10</span>, odejmij <span class="c1">1</span> · <span class="c2">+7</span> = dodaj <span class="c4">10</span>, odejmij <span class="c1">3</span></div>
- <p>Trening: najpierw odczytasz liczby z liczydła, potem zrobisz <b>flash anzan</b> – liczby migają na ekranie, a Ty sumujesz w głowie.</p>`,
- gen:()=>{const n=R(10,9999);return{q:'Jaka liczba jest na sorobanie?'+soroban(n),a:n,ex:'Górny koralik = 5, dolne = 1 każdy, kolumny od lewej to tysiące, setki, dziesiątki, jedności.'}},flash:true},
-{id:'linie',ic:'✖️',t:'Mnożenie liniami',l:'Japonia',
- learn:()=>`<p>Rysujesz linie i liczysz punkty, gdzie się przecinają. Przykład <b>23 × 12</b>:</p>${lines(23,12)}
- <div class="ex">Cyfry <span class="c1">23</span> to linie ukośne w jedną stronę (2 i 3), cyfry <span class="c2">12</span> w drugą (1 i 2).<br><span style="color:#f472b6">Różowe</span> punkty: <b>2</b> → setki · <span style="color:#4ade80">zielone</span>: 3+4 = <b>7</b> → dziesiątki · <span style="color:#a78bfa">fioletowe</span>: <b>6</b> → jedności<br>Wynik: <span class="c4">276</span>. Gdy w grupie wyjdzie ponad 9, przenosisz dziesiątkę w lewo.</div>
- <p class="mut">W głowie robisz to samo bez rysowania: (a·c) | (a·d + b·c) | (b·d).</p>`,
- gen:()=>{const a=R(11,49),b=R(11,39);const[x,y]=[Math.floor(a/10),a%10],[z,w]=[Math.floor(b/10),b%10];return{q:`${a} × ${b} = ?`+lines(a,b),a:a*b,ex:`Lewo ${x}·${z}=${x*z} · środek ${x}·${w}+${y}·${z}=${x*w+y*z} · prawo ${y}·${w}=${y*w} → ${a*b}`}}},
+{id:'anzan',ic:'🧮',t:'Anzan – soroban w głowie',l:'Japonia · lekcja krok po kroku',steps:true,
+ learn:()=>`<div id="st"></div>`,
+ init:()=>anzanLesson(),
+ gen:null,custom:()=>abTrain()},
+{id:'linie',ic:'✖️',t:'Mnożenie liniami',l:'Japonia · lekcja krok po kroku',steps:true,
+ learn:()=>`<div id="st"></div>`,
+ init:()=>linesLesson(23,12),
+ gen:()=>{const a=R(11,43),b=R(11,32);const[x,y]=[Math.floor(a/10),a%10],[z,w]=[Math.floor(b/10),b%10];return{q:`Policz kropki i odczytaj wynik: ${a} × ${b} = ?`+grid(a,b,9),a:a*b,ex:`Różowe (setki): ${x*z} · zielone (dziesiątki): ${x*w}+${y*z}=${x*w+y*z} · fioletowe (jedności): ${y*w} → ${a*b}`}}},
 {id:'r11',ic:'1️⃣1️⃣',t:'Mnożenie przez 11',l:'Szybki trik',
  learn:()=>`<div class="ex"><b>36 × 11</b>: rozsuń cyfry <span class="c1">3</span> _ <span class="c1">6</span> i wstaw w środek ich sumę <span class="c2">3+6=9</span> → <span class="c4">396</span></div>
  <div class="ex"><b>78 × 11</b>: <span class="c1">7</span> _ <span class="c1">8</span>, suma <span class="c2">15</span> – wpisz <b>5</b>, a <b>1</b> dodaj do siódemki → <span class="c4">858</span></div>`,
@@ -65,20 +61,77 @@ const M=[
  gen:()=>{if(Math.random()<.3){const a=P2([4,8,12,16,18,24,36]),b=P2([25,50]);return{q:`${a}% z ${b} = ?`,a:a*b/100,ex:`Zamień: ${b}% z ${a} = ${MZ.fmt(a*b/100)}`}}const p=P2([10,5,15,20,25,30,50]),n=R(2,40)*20;return{q:`${p}% z ${n} = ?`,a:n*p/100,ex:p===15?`10% = ${n/10}, 5% = ${n/20}, razem ${MZ.fmt(n*.15)}`:`${p}% z ${n} = ${MZ.fmt(n*p/100)}`}}},
 ];
 function P2(a){return a[Math.floor(Math.random()*a.length)]}
-function lines(a,b){const A=[Math.floor(a/10),a%10],B=[Math.floor(b/10),b%10];const g=14,pos=(n,base)=>Array.from({length:n},(_,k)=>base+k*g-(n-1)*g/2);
- const ax=[pos(A[0],60),pos(A[1],170)],by=[pos(B[0],60),pos(B[1],170)];let s='<svg viewBox="-40 -40 310 310" style="width:100%;max-width:340px;display:block;margin:10px auto"><g transform="rotate(-45 115 115)">';
- ax.flat().forEach(x=>s+=`<line x1="${x}" y1="10" x2="${x}" y2="220" stroke="#22d3ee" stroke-width="3"/>`);
- by.flat().forEach(y=>s+=`<line x1="10" y1="${y}" x2="220" y2="${y}" stroke="#facc15" stroke-width="3"/>`);
- const cc=['#f472b6','#4ade80','#a78bfa'];ax.forEach((xs,i)=>by.forEach((ys,j)=>{const grp=i+j;xs.forEach(x=>ys.forEach(y=>s+=`<circle cx="${x}" cy="${y}" r="5" fill="${cc[grp]}"/>`))}));
- return s+'</g></svg><p class="mut" style="text-align:center;font-size:13px"><span style="color:#f472b6">●</span> setki · <span style="color:#4ade80">●</span> dziesiątki · <span style="color:#a78bfa">●</span> jedności</p>'}
+
+// ——— interaktywne liczydło ———
+function Abacus(el,cols,val,onCh){let d=String(val).padStart(cols,'0').split('').map(Number);
+ const draw=()=>{const W=cols*80+20;let s=`<svg viewBox="0 0 ${W} 300" style="width:100%;max-width:${Math.min(W*1.6,520)}px;display:block;margin:auto;touch-action:manipulation">`+
+  `<rect x="2" y="2" width="${W-4}" height="276" rx="12" fill="#5b3a1e"/><rect x="12" y="12" width="${W-24}" height="256" fill="#f5e6c8"/><rect x="12" y="84" width="${W-24}" height="10" fill="#5b3a1e"/>`;
+  const names=['tysiące','setki','dziesiątki','jedności'].slice(-cols);
+  d.forEach((v,i)=>{const x=50+i*80;s+=`<line x1="${x}" y1="12" x2="${x}" y2="268" stroke="#8b5a2b" stroke-width="5"/>`;
+   const up=v>=5;s+=`<ellipse data-c="${i}" data-k="h" cx="${x}" cy="${up?66:32}" rx="32" ry="17" fill="${up?'#f472b6':'#b8a594'}" style="cursor:pointer"/>`;
+   const e=v%5;for(let k=0;k<4;k++){const on=k<e;const y=on?116+k*34:150+k*34;s+=`<ellipse data-c="${i}" data-k="${k}" cx="${x}" cy="${y}" rx="32" ry="17" fill="${on?'#22d3ee':'#b8a594'}" style="cursor:pointer"/>`}
+   s+=`<text x="${x}" y="294" fill="#94a3b8" font-size="13" text-anchor="middle">${names[i]}</text>`});
+  el.innerHTML=s+'</svg>';
+  el.querySelectorAll('ellipse').forEach(b=>b.onclick=()=>{const i=+b.dataset.c,k=b.dataset.k;let v=d[i];
+   if(k==='h')v=v>=5?v-5:v+5;else{const e=v%5,kk=+k;v=v-e+(kk<e?kk:kk+1)}d[i]=v;draw();onCh&&onCh(+d.join(''))})};
+ draw();return{get:()=>+d.join(''),set:v=>{d=String(v).padStart(cols,'0').split('').map(Number);draw()}}}
+function stepper(el,steps){let i=0;const show=()=>{const s=steps[i];el.innerHTML=`<div class="row mut" style="font-size:13px"><span>Krok ${i+1} z ${steps.length}</span></div><div class="bar"><i style="width:${(i+1)/steps.length*100}%"></i></div><div id="stx"></div><div class="row" style="margin-top:12px">${i>0?'<button class="btn sec" id="sp">◀ Wstecz</button>':''}${i<steps.length-1?'<button class="btn" id="sn">Dalej ▶</button>':''}</div>`;
+ const stx=el.querySelector('#stx');s(stx,()=>{const n=el.querySelector('#sn');if(n){n.disabled=false;n.textContent='Dalej ▶'}});
+ if(s.lock){const n=el.querySelector('#sn');if(n){n.disabled=true;n.textContent='Wykonaj zadanie 👆'}}
+ const p=el.querySelector('#sp'),n=el.querySelector('#sn');if(p)p.onclick=()=>{i--;show()};if(n)n.onclick=()=>{i++;show();el.scrollIntoView({behavior:'smooth'})}};show()}
+function task(stx,html,cols,start,goal,done,hint){stx.innerHTML=html+`<div id="ab"></div><div class="fb" id="tf"></div>${hint?`<p class="mut" style="font-size:14px">💡 ${hint}</p>`:''}`;
+ const f=stx.querySelector('#tf');Abacus(stx.querySelector('#ab'),cols,start,v=>{if(v===goal){f.className='fb ok';f.innerHTML='✅ Brawo! Na liczydle jest <b>'+goal+'</b>.';done&&done()}else{f.className='fb';}})}
+function anzanLesson(){const L=[
+ (x)=>{x.innerHTML=`<h3>To jest soroban – japońskie liczydło</h3><p>Każdy <b>pręt</b> to jedna cyfra. Na pręcie jest <span class="c3">1 koralik na górze</span> i <span class="c1">4 koraliki na dole</span>. Liczą się tylko koraliki <b>dosunięte do środkowej belki</b>.</p>`;const a=document.createElement('div');x.appendChild(a);Abacus(a,1,0);x.insertAdjacentHTML('beforeend','<p class="mut" style="text-align:center">Teraz nic nie dotyka belki, więc jest <b>0</b>.</p>')},
+ (x)=>{x.innerHTML=`<h3>Dolne koraliki = po <span class="c1">1</span></h3><p>Przesuń w górę 1, 2, 3 albo 4 dolne koraliki. Patrz, jak zmienia się liczba:</p><div class="big" id="nv" style="text-align:center">0</div><div id="ab"></div>`;let t=0;const a=Abacus(x.querySelector('#ab'),1,0,v=>x.querySelector('#nv').textContent=v);const iv=setInterval(()=>{if(!document.body.contains(x)){clearInterval(iv);return}t=(t+1)%5;a.set(t);x.querySelector('#nv').textContent=t},1200)},
+ (x)=>{x.innerHTML=`<h3>Górny koralik = <span class="c3">5</span></h3><p>Górny koralik dosunięty w dół do belki znaczy <b>5</b>. Razem z dolnymi:<br>6 = <span class="c3">5</span>+<span class="c1">1</span> · 7 = <span class="c3">5</span>+<span class="c1">2</span> · 8 = <span class="c3">5</span>+<span class="c1">3</span> · 9 = <span class="c3">5</span>+<span class="c1">4</span></p><div class="big" id="nv" style="text-align:center">5</div><div id="ab"></div>`;let t=5;const a=Abacus(x.querySelector('#ab'),1,5);const iv=setInterval(()=>{if(!document.body.contains(x)){clearInterval(iv);return}t=t>=9?5:t+1;a.set(t);x.querySelector('#nv').textContent=t},1200)},
+ Object.assign((x,ok)=>task(x,`<h3>Twoja kolej! Ustaw liczbę <span class="c2">7</span></h3><p>Klikaj w koraliki, żeby je przesuwać.</p>`,1,0,7,ok,'7 = górny (5) + dwa dolne (2)'),{lock:1}),
+ Object.assign((x,ok)=>task(x,`<h3>Ustaw <span class="c2">4</span></h3>`,1,0,4,ok,'Same dolne koraliki – wszystkie cztery.'),{lock:1}),
+ Object.assign((x,ok)=>task(x,`<h3>Dwa pręty: dziesiątki i jedności</h3><p>Lewy pręt to <b>dziesiątki</b>, prawy to <b>jedności</b>. Ustaw <span class="c2">42</span>.</p>`,2,0,42,ok,'Lewy pręt: 4 dolne. Prawy pręt: 2 dolne.'),{lock:1}),
+ Object.assign((x,ok)=>task(x,`<h3>Ustaw <span class="c2">68</span></h3>`,2,0,68,ok,'6 = 5+1, 8 = 5+3.'),{lock:1}),
+ Object.assign((x,ok)=>task(x,`<h3>Dodawanie: 2 + 1</h3><p>Na liczydle jest już <b>2</b>. Dodaj <b>1</b> – po prostu dosuń jeszcze jeden dolny koralik.</p>`,1,2,3,ok),{lock:1}),
+ Object.assign((x,ok)=>task(x,`<h3>Sztuczka „przyjaciel piątki”: 3 + 4</h3><p>Jest <b>3</b>. Chcesz dodać <b>4</b>, ale na dole został tylko 1 wolny koralik! Rób tak:<br>➊ dosuń <span class="c3">górny (+5)</span> ➋ odsuń <span class="c1">jeden dolny (−1)</span>. Bo +5 −1 = +4.</p>`,1,3,7,ok),{lock:1}),
+ Object.assign((x,ok)=>task(x,`<h3>Sztuczka „przyjaciel dziesiątki”: 8 + 3</h3><p>Na prawym pręcie jest <b>8</b>. Dodać 3 się nie da – brak miejsca. Rób tak:<br>➊ na <b>lewym</b> pręcie dosuń 1 koralik (+10) ➋ na prawym zabierz <b>7</b> (−7). Bo +10 −7 = +3.</p>`,2,8,11,ok,'Prawy pręt: zostaje 1 (zabierz górny i dwa dolne).'),{lock:1}),
+ (x)=>{x.innerHTML=`<h3>🧠 Teraz w głowie – to jest anzan!</h3><p>Zamknij oczy i <b>wyobraź sobie</b> liczydło. Liczby, które usłyszysz albo zobaczysz, „przesuwasz” na wyobrażonych koralikach. Japońskie dzieci po kilku miesiącach dodają tak 10 liczb w kilka sekund.</p><div class="ex">Kolejność nauki:<br>1️⃣ Ćwicz na liczydle (przycisk niżej) · 2️⃣ Flash anzan – liczby migają, a Ty liczysz w wyobraźni · 3️⃣ Zwiększaj poziom</div><div class="row"><button class="btn" id="t1">🧮 Ćwicz na liczydle</button><button class="btn" id="t2" style="background:var(--y)">⚡ Flash anzan</button></div>`;x.querySelector('#t1').onclick=abTrain;x.querySelector('#t2').onclick=()=>flash(1)}];
+ stepper($('st'),L)}
+function abTrain(){let n=0,ok=0;const q=$('q');const next=()=>{if(n>=10){q.innerHTML=`<div class="card"><div class="big">${ok} / 10</div><p>${ok>=8?'🏆 Super! Spróbuj teraz Flash anzan.':'Ćwicz dalej – z każdym razem będzie łatwiej.'}</p><div class="row"><button class="btn" id="a1">Jeszcze raz</button><button class="btn sec" id="a2">⚡ Flash anzan</button></div></div>`;q.querySelector('#a1').onclick=abTrain;q.querySelector('#a2').onclick=()=>flash(1);return}
+  n++;const a=R(1,60),b=R(1,39);let tries=0;q.innerHTML=`<div class="card"><div class="row mut"><span>Zadanie ${n} z 10</span><span style="margin-left:auto">✅ ${ok}</span></div><div class="q">Na liczydle jest <b>${a}</b>. Dodaj <span class="c2">${b}</span>.</div><div id="ab"></div><div class="row" style="margin-top:10px"><button class="btn" id="chk">Sprawdź</button><button class="btn sec" id="sk">Pokaż wynik</button></div><div class="fb" id="tf"></div></div>`;
+  const A=Abacus(q.querySelector('#ab'),3,a),f=q.querySelector('#tf');
+  q.querySelector('#chk').onclick=()=>{if(A.get()===a+b){if(!tries)ok++;f.className='fb ok';f.innerHTML='✅ '+a+' + '+b+' = <b>'+(a+b)+'</b>';setTimeout(next,1300)}else{tries++;f.className='fb bad';f.innerHTML='Na liczydle jest '+A.get()+'. Spróbuj jeszcze – najpierw dodaj dziesiątki, potem jedności.'}};
+  q.querySelector('#sk').onclick=()=>{tries++;A.set(a+b);f.className='fb bad';f.innerHTML='Wynik: <b>'+(a+b)+'</b> – zobacz, jak ułożone są koraliki.';setTimeout(next,2500)}};
+ next();q.scrollIntoView({behavior:'smooth'})}
+// ——— mnożenie liniami: siatka ———
+function grid(a,b,stage){const A=[Math.floor(a/10),a%10],B=[Math.floor(b/10),b%10],g=16,pos=(n,c)=>Array.from({length:n},(_,k)=>c+k*g-(n-1)*g/2);
+ const X=[pos(A[0],100),pos(A[1],220)],Y=[pos(B[0],100),pos(B[1],220)];const cc={0:'#f472b6',1:'#4ade80',2:'#a78bfa'};
+ let s=`<svg viewBox="0 0 330 320" style="width:100%;max-width:380px;display:block;margin:10px auto">`;
+ const hl=stage>=3&&stage<=5?stage-3:-1;
+ // podświetlenie rogów
+ [[0,0],[1,0],[0,1],[1,1]].forEach(([i,j])=>{const grp=i+j;if(stage===9||hl===grp||stage===6){if(hl===grp)s+=`<rect x="${(i?220:100)-45}" y="${(j?220:100)-45}" width="90" height="90" rx="14" fill="${cc[grp]}" opacity=".18"/>`}});
+ if(stage>=1){X.forEach((xs,i)=>xs.forEach(x=>s+=`<line x1="${x}" y1="40" x2="${x}" y2="285" stroke="#22d3ee" stroke-width="4"/>`));
+  s+=`<text x="100" y="28" fill="#22d3ee" font-size="18" font-weight="800" text-anchor="middle">${A[0]}</text><text x="220" y="28" fill="#22d3ee" font-size="18" font-weight="800" text-anchor="middle">${A[1]}</text>`}
+ if(stage>=2){Y.forEach((ys,j)=>ys.forEach(y=>s+=`<line x1="40" y1="${y}" x2="285" y2="${y}" stroke="#facc15" stroke-width="4"/>`));
+  s+=`<text x="22" y="106" fill="#facc15" font-size="18" font-weight="800" text-anchor="middle">${B[0]}</text><text x="22" y="226" fill="#facc15" font-size="18" font-weight="800" text-anchor="middle">${B[1]}</text>`}
+ if(stage>=3)X.forEach((xs,i)=>Y.forEach((ys,j)=>{const grp=i+j;if(stage<9&&stage<6&&grp>hl)return;xs.forEach(x=>ys.forEach(y=>s+=`<circle cx="${x}" cy="${y}" r="6" fill="${cc[grp]}"/>`))}));
+ return s+'</svg>'}
+function linesLesson(a,b){const A=[Math.floor(a/10),a%10],B=[Math.floor(b/10),b%10];const h=A[0]*B[0],t=A[0]*B[1]+A[1]*B[0],j=A[1]*B[1];
+ const S=(st,html)=>x=>{x.innerHTML=html+grid(a,b,st)};
+ stepper($('st'),[
+  S(0,`<h3>Policzymy <span class="c1">${a}</span> × <span class="c2">${b}</span> rysując kreski</h3><p>Zamiast tabliczki mnożenia – rysujesz linie i liczysz kropki. Tak liczą dzieci w Japonii.</p>`),
+  S(1,`<h3>➊ Pierwsza liczba: <span class="c1">${a}</span></h3><p>Rysujemy <b>pionowe</b> niebieskie kreski: po lewej <b>${A[0]}</b> (dziesiątki), po prawej <b>${A[1]}</b> (jedności).</p>`),
+  S(2,`<h3>➋ Druga liczba: <span class="c2">${b}</span></h3><p>Rysujemy <b>poziome</b> żółte kreski: u góry <b>${B[0]}</b> (dziesiątki), na dole <b>${B[1]}</b> (jedności).</p>`),
+  S(3,`<h3>➌ Lewy górny róg = <span style="color:#f472b6">SETKI</span></h3><p>Policz kropki, gdzie kreski się przecinają: <b style="color:#f472b6;font-size:22px">${h}</b></p>`),
+  S(4,`<h3>➍ Dwa pozostałe rogi = <span style="color:#4ade80">DZIESIĄTKI</span></h3><p>Prawy górny i lewy dolny razem: ${A[1]*B[0]} + ${A[0]*B[1]} = <b style="color:#4ade80;font-size:22px">${t}</b></p>`),
+  S(5,`<h3>➎ Prawy dolny róg = <span style="color:#a78bfa">JEDNOŚCI</span></h3><p>Kropek: <b style="color:#a78bfa;font-size:22px">${j}</b></p>`),
+  S(9,`<h3>➏ Odczytaj wynik</h3><div class="ex" style="font-size:26px;text-align:center"><span style="color:#f472b6">${h}</span> | <span style="color:#4ade80">${t}</span> | <span style="color:#a78bfa">${j}</span> → <span class="c4">${a*b}</span></div><p class="mut">Gdy w jakimś rogu wyjdzie <b>10 lub więcej</b>, zostaw ostatnią cyfrę, a dziesiątkę dodaj do rogu po lewej – tak jak przy dodawaniu pisemnym.</p><p>Gdy zrozumiesz zasadę, w głowie liczysz już bez rysowania: <b>setki | dziesiątki | jedności</b>.</p><button class="btn sec" id="inny">🔄 Pokaż inny przykład</button>`)
+ ]);document.addEventListener('click',function f(e){if(e.target.id==='inny'){document.removeEventListener('click',f);linesLesson(R(11,34),R(11,24))}})}
 // ——— widoki ———
 const best=MZ.load('glowa',{});
 function list(){$('view').classList.add('hide');$('list').classList.remove('hide');$('rec').textContent=MZ.load('sprint',null)??'–';
  $('ml').innerHTML=M.map(m=>`<button class="card meth" data-id="${m.id}"><div class="ic">${m.ic}</div><span class="lvl">${m.l}</span><h3>${m.t}</h3><p>${best[m.id]!=null?'Najlepiej: '+best[m.id]+'/10':'Nowa metoda'}</p></button>`).join('');
  document.querySelectorAll('.meth').forEach(b=>b.onclick=()=>open(b.dataset.id))}
 function open(id){const m=M.find(x=>x.id===id);$('list').classList.add('hide');const v=$('view');v.classList.remove('hide');scrollTo(0,0);
- v.innerHTML=`<div class="card"><span class="lvl">${m.l}</span><h2 style="margin-top:4px">${m.ic} ${m.t}</h2>${m.learn()}<div class="row" style="margin-top:12px"><button class="btn" id="go">Trenuj (10 zadań)</button>${m.flash?'<button class="btn sec" id="fl">⚡ Flash anzan</button>':''}<button class="btn sec" id="bk">← Metody</button></div></div><div id="q" style="margin-top:14px"></div>`;
- $('bk').onclick=list;$('go').onclick=()=>train(m);if(m.flash)$('fl').onclick=()=>flash(1)}
+ v.innerHTML=`<div class="card"><span class="lvl">${m.l}</span><h2 style="margin-top:4px">${m.ic} ${m.t}</h2>${m.learn()}<div class="row" style="margin-top:12px"><button class="btn" id="go">${m.custom?'🧮 Ćwicz na liczydle':'Trenuj (10 zadań)'}</button>${m.id==='anzan'?'<button class="btn sec" id="fl">⚡ Flash anzan</button>':''}${m.flash?'<button class="btn sec" id="fl">⚡ Flash anzan</button>':''}<button class="btn sec" id="bk">← Metody</button></div></div><div id="q" style="margin-top:14px"></div>`;
+ $('bk').onclick=list;$('go').onclick=()=>m.custom?m.custom():train(m);if(m.flash)$('fl').onclick=()=>flash(1);if(m.init)m.init()}
 function train(m){const qs=Array.from({length:10},m.gen);MZ.quiz($('q'),qs,{again:()=>train(m),back:()=>open(m.id),onEnd:ok=>{if(!(best[m.id]>=ok)){best[m.id]=ok;MZ.save('glowa',best)}}});$('q').scrollIntoView({behavior:'smooth'})}
 function flash(lv){const n=[5,5,6,7,8,8][lv-1]||8,dig=lv<=2?1:2,ms=Math.max(500,1100-lv*120);const nums=Array.from({length:n},()=>dig===1?R(1,9):R(10,99));const sum=nums.reduce((a,b)=>a+b,0);
  const q=$('q');q.innerHTML=`<div class="card"><div class="row mut"><span>Flash anzan · poziom ${lv}</span><span style="margin-left:auto">${n} liczb · ${ms} ms</span></div><div class="flash" id="fn">Gotów?</div></div>`;q.scrollIntoView({behavior:'smooth'});
@@ -88,7 +141,7 @@ function flash(lv){const n=[5,5,6,7,8,8][lv-1]||8,dig=lv<=2?1:2,ms=Math.max(500,
   $('fo').onclick=ch;$('fa').onkeydown=e=>{if(e.key==='Enter')ch()};$('fr').onclick=()=>flash(lv);$('fa').focus()}};
  setTimeout(step,1200)}
 function sprint(){$('list').classList.add('hide');const v=$('view');v.classList.remove('hide');v.innerHTML='<div id="q"></div><button class="btn sec" style="margin-top:12px" id="bk">← Metody</button>';$('bk').onclick=list;
- const gens=M.filter(m=>m.id!=='anzan'&&m.id!=='linie').map(m=>m.gen);const qs=Array.from({length:60},()=>P2(gens)());let left=60,ok=0,i=0;
+ const gens=M.filter(m=>m.gen&&m.id!=='linie').map(m=>m.gen);const qs=Array.from({length:60},()=>P2(gens)());let left=60,ok=0,i=0;
  const q=$('q');const show=()=>{const t=qs[i];q.innerHTML=`<div class="card"><div class="row"><span class="big" style="font-size:28px">⏱ ${left}s</span><span style="margin-left:auto" class="big">✅ ${ok}</span></div><div class="q">${t.q}</div><input type="text" inputmode="decimal" id="si" autocomplete="off" placeholder="Wpisz i Enter"></div>`;
   const si=$('si');si.focus();si.oninput=()=>{if(Math.abs(MZ.parse(si.value)-t.a)<1e-6){ok++;i++;show()}};si.onkeydown=e=>{if(e.key==='Enter'){i++;show()}}};
  show();const tm=setInterval(()=>{left--;const b=q.querySelector('.big');if(b)b.textContent='⏱ '+left+'s';if(left<=0){clearInterval(tm);const r=MZ.load('sprint',0);if(ok>r)MZ.save('sprint',ok);
