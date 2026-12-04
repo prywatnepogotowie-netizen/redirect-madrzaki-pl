@@ -1,6 +1,6 @@
 // Mądrzaki – wspólne: nagłówek, stopka, silnik quizu
 (function(){
-const H='<header class="top"><a class="logo" href="index.html">🦉 Mądr<span>zaki</span></a><nav><a href="matematyka.html">Matematyka</a><a href="egzamin.html">Egzamin 8</a><a href="angielski.html">Angielski</a><a href="finanse.html">Finanse</a><a href="kontakt.html">Kontakt</a></nav></header>';
+const H='<header class="top"><a class="logo" href="index.html">🦉 Mądr<span>zaki</span></a><nav><a href="matematyka.html">Matematyka</a><a href="egzamin.html">Egzamin 8</a><a href="w-glowie.html">W głowie</a><a href="angielski.html">Angielski</a><a href="finanse.html">Finanse</a><a href="kontakt.html">Kontakt</a></nav></header>';
 const F='<footer class="foot">Mądrzaki – nauka dla 10–17 lat. Dla młodszych: <a href="https://bystrzaki.online">Bystrzaki</a>.<br>MedKrak Sp. z o.o., ul. Ujastek 1, 31-752 Kraków · NIP 9452286086 · KRS 0001083404 · tel. 536 465 050 · <a href="mailto:kontakt@bystrzaki.online">kontakt@bystrzaki.online</a><br><a href="kontakt.html">Dane kontaktowe i prywatność</a></footer>';
 document.addEventListener('DOMContentLoaded',()=>{document.body.insertAdjacentHTML('afterbegin',H);document.body.insertAdjacentHTML('beforeend',F)});
 })();
@@ -55,3 +55,20 @@ const MZ={
   show();
  }
 };
+// ——— Brudnopis ———
+document.addEventListener('DOMContentLoaded',()=>{
+ const st=document.createElement('style');st.textContent='#bpBtn{position:fixed;right:14px;bottom:14px;z-index:50;border:0;border-radius:99px;padding:12px 16px;font:800 15px "Plus Jakarta Sans",sans-serif;background:#facc15;color:#1e1b05;box-shadow:0 6px 20px #0008;cursor:pointer}#bp{position:fixed;left:0;right:0;bottom:0;height:min(62vh,520px);z-index:60;background:#fffdf5;border-top:4px solid #facc15;display:none;touch-action:none}#bp.on{display:block}#bp canvas{width:100%;height:100%;display:block;background-image:linear-gradient(#e5e7eb 1px,transparent 1px),linear-gradient(90deg,#e5e7eb 1px,transparent 1px);background-size:24px 24px}#bpBar{position:absolute;top:8px;right:8px;display:flex;gap:6px}#bpBar button{border:0;border-radius:10px;padding:8px 12px;font:700 14px sans-serif;cursor:pointer;background:#1e293b;color:#fff}#bpBar button.c{width:34px;padding:0;height:34px}';
+ document.head.appendChild(st);
+ document.body.insertAdjacentHTML('beforeend','<button id="bpBtn">✏️ Brudnopis</button><div id="bp"><canvas id="bpC"></canvas><div id="bpBar"><button class="c" data-c="#1e293b" style="background:#1e293b">●</button><button class="c" data-c="#2563eb" style="background:#2563eb">●</button><button class="c" data-c="#dc2626" style="background:#dc2626">●</button><button id="bpG">🧽</button><button id="bpX">🗑 Wyczyść</button><button id="bpZ">✕ Zamknij</button></div></div>');
+ const bp=document.getElementById('bp'),c=document.getElementById('bpC'),x=c.getContext('2d');let col='#1e293b',er=false,dn=false,lx,ly,data=null;
+ const fit=()=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;if(c.width)data=c.toDataURL();c.width=r.width*d;c.height=r.height*d;x.setTransform(d,0,0,d,0,0);x.lineCap=x.lineJoin='round';if(data){const im=new Image();im.onload=()=>x.drawImage(im,0,0,r.width,r.height);im.src=data}};
+ document.getElementById('bpBtn').onclick=()=>{bp.classList.toggle('on');if(bp.classList.contains('on'))fit()};
+ document.getElementById('bpZ').onclick=()=>bp.classList.remove('on');
+ document.getElementById('bpX').onclick=()=>{x.clearRect(0,0,c.width,c.height);data=null};
+ document.getElementById('bpG').onclick=e=>{er=!er;e.target.style.background=er?'#facc15':'#1e293b'};
+ bp.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{col=b.dataset.c;er=false;document.getElementById('bpG').style.background='#1e293b'});
+ const p=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ c.onpointerdown=e=>{dn=true;[lx,ly]=p(e);c.setPointerCapture(e.pointerId)};
+ c.onpointermove=e=>{if(!dn)return;const[nx,ny]=p(e);x.globalCompositeOperation=er?'destination-out':'source-over';x.strokeStyle=col;x.lineWidth=er?26:3;x.beginPath();x.moveTo(lx,ly);x.lineTo(nx,ny);x.stroke();lx=nx;ly=ny};
+ c.onpointerup=c.onpointercancel=()=>dn=false;
+});

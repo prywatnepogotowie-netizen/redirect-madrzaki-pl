@@ -1,0 +1,97 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liczenie w głowie – japoński soroban, mnożenie liniami, triki | Mądrzaki</title>
+<meta name="description" content="Naucz się liczyć w głowie: japoński anzan (soroban w wyobraźni), mnożenie liniami, mnożenie przez 11, kwadraty, metody wedyjskie i procenty. Objaśnienia i trening na czas.">
+<link rel="stylesheet" href="mz.css"><link rel="icon" href="ikona.svg">
+<style>
+.ex{background:#0b1222;border-radius:12px;padding:14px;margin:10px 0;font-size:18px;line-height:1.8}
+.c1{color:#22d3ee;font-weight:800}.c2{color:#facc15;font-weight:800}.c3{color:#f472b6;font-weight:800}.c4{color:#4ade80;font-weight:800}
+.flash{font-size:min(28vw,150px);font-weight:800;text-align:center;min-height:180px;display:flex;align-items:center;justify-content:center;color:var(--y)}
+.meth{cursor:pointer;text-align:left;font:inherit;color:inherit}
+.lvl{font-size:12px;font-weight:700;color:var(--v)}
+</style></head><body>
+<main class="wrap">
+<div class="hero"><span class="pill">🧠 Liczenie w głowie</span><h1>Licz szybciej niż kalkulator</h1><p class="mut">Kilka sposobów z różnych stron świata. Wybierz metodę: najpierw zobaczysz kolorowy przykład, potem trenujesz. Na końcu sprawdź się w sprincie na 60 sekund.</p></div>
+<div id="list"><div class="grid" id="ml"></div>
+<div class="card" style="margin-top:16px"><h3>⚡ Sprint 60 sekund</h3><p class="mut">Zadania ze wszystkich metod. Ile zdążysz? Rekord: <b id="rec">–</b></p><button class="btn" id="sprint">Start</button></div></div>
+<div id="view" class="hide"></div>
+</main>
+<script src="mz.js"></script>
+<script>
+const R=MZ.rnd,$=id=>document.getElementById(id);
+// ——— soroban SVG ———
+function soroban(n,cols=4){const d=String(n).padStart(cols,'0').slice(-cols).split('').map(Number);const W=cols*60+20;let s=`<svg viewBox="0 0 ${W} 230" style="width:100%;max-width:${W*1.4}px;display:block;margin:auto"><rect x="2" y="2" width="${W-4}" height="226" rx="10" fill="#5b3a1e"/><rect x="10" y="10" width="${W-20}" height="210" fill="#f5e6c8"/><rect x="10" y="70" width="${W-20}" height="8" fill="#5b3a1e"/>`;
+ d.forEach((v,i)=>{const x=40+i*60;s+=`<line x1="${x}" y1="10" x2="${x}" y2="220" stroke="#8b5a2b" stroke-width="4"/>`;
+  const up=v>=5;s+=`<ellipse cx="${x}" cy="${up?55:25}" rx="24" ry="13" fill="${up?'#f472b6':'#a1887f'}"/>`;
+  const e=v%5;for(let k=0;k<4;k++){const on=k<e;const y=on?95+k*28:135+k*28;s+=`<ellipse cx="${x}" cy="${y}" rx="24" ry="13" fill="${on?'#22d3ee':'#a1887f'}"/>`}
+  s+=`<text x="${x}" y="245" fill="#e2e8f0" font-size="0"> </text>`});return s+'</svg>'}
+// ——— metody ———
+const M=[
+{id:'anzan',ic:'🧮',t:'Anzan – soroban w głowie',l:'Japonia',
+ learn:()=>`<p>Japończycy uczą się liczyć na liczydle <b>soroban</b>, a potem… wyobrażają je sobie. To <b>anzan</b>. Każda kolumna to jedna cyfra:</p>
+ <div class="ex">Górny koralik <span class="c3">● = 5</span>, każdy dolny <span class="c1">● = 1</span>. Liczy się koralik przysunięty do belki.</div>${soroban(2706)}
+ <p class="mut" style="text-align:center">Tak wygląda <b>2706</b>: 2 = dwa dolne · 7 = <span class="c3">5</span>+<span class="c1">2</span> · 0 = nic · 6 = <span class="c3">5</span>+<span class="c1">1</span></p>
+ <div class="ex">Dodawanie: zamiast liczyć, <b>przesuwasz koraliki w wyobraźni</b>. Gdy brakuje miejsca, używasz „przyjaciół”:<br><span class="c2">+4</span> = dodaj <span class="c3">5</span>, odejmij <span class="c1">1</span> · <span class="c2">+9</span> = dodaj <span class="c4">10</span>, odejmij <span class="c1">1</span> · <span class="c2">+7</span> = dodaj <span class="c4">10</span>, odejmij <span class="c1">3</span></div>
+ <p>Trening: najpierw odczytasz liczby z liczydła, potem zrobisz <b>flash anzan</b> – liczby migają na ekranie, a Ty sumujesz w głowie.</p>`,
+ gen:()=>{const n=R(10,9999);return{q:'Jaka liczba jest na sorobanie?'+soroban(n),a:n,ex:'Górny koralik = 5, dolne = 1 każdy, kolumny od lewej to tysiące, setki, dziesiątki, jedności.'}},flash:true},
+{id:'linie',ic:'✖️',t:'Mnożenie liniami',l:'Japonia',
+ learn:()=>`<p>Rysujesz linie i liczysz punkty, gdzie się przecinają. Przykład <b>23 × 12</b>:</p>${lines(23,12)}
+ <div class="ex">Cyfry <span class="c1">23</span> to linie ukośne w jedną stronę (2 i 3), cyfry <span class="c2">12</span> w drugą (1 i 2).<br><span style="color:#f472b6">Różowe</span> punkty: <b>2</b> → setki · <span style="color:#4ade80">zielone</span>: 3+4 = <b>7</b> → dziesiątki · <span style="color:#a78bfa">fioletowe</span>: <b>6</b> → jedności<br>Wynik: <span class="c4">276</span>. Gdy w grupie wyjdzie ponad 9, przenosisz dziesiątkę w lewo.</div>
+ <p class="mut">W głowie robisz to samo bez rysowania: (a·c) | (a·d + b·c) | (b·d).</p>`,
+ gen:()=>{const a=R(11,49),b=R(11,39);const[x,y]=[Math.floor(a/10),a%10],[z,w]=[Math.floor(b/10),b%10];return{q:`${a} × ${b} = ?`+lines(a,b),a:a*b,ex:`Lewo ${x}·${z}=${x*z} · środek ${x}·${w}+${y}·${z}=${x*w+y*z} · prawo ${y}·${w}=${y*w} → ${a*b}`}}},
+{id:'r11',ic:'1️⃣1️⃣',t:'Mnożenie przez 11',l:'Szybki trik',
+ learn:()=>`<div class="ex"><b>36 × 11</b>: rozsuń cyfry <span class="c1">3</span> _ <span class="c1">6</span> i wstaw w środek ich sumę <span class="c2">3+6=9</span> → <span class="c4">396</span></div>
+ <div class="ex"><b>78 × 11</b>: <span class="c1">7</span> _ <span class="c1">8</span>, suma <span class="c2">15</span> – wpisz <b>5</b>, a <b>1</b> dodaj do siódemki → <span class="c4">858</span></div>`,
+ gen:()=>{const a=R(12,99);const s=Math.floor(a/10)+a%10;return{q:`${a} × 11 = ?`,a:a*11,ex:`Cyfry ${Math.floor(a/10)} i ${a%10}, w środek suma ${s}${s>9?' (przenieś 1)':''} → ${a*11}`}}},
+{id:'k5',ic:'5️⃣',t:'Kwadrat liczby kończącej się na 5',l:'Szybki trik',
+ learn:()=>`<div class="ex"><b>35²</b>: weź <span class="c1">3</span>, pomnóż przez następną liczbę <span class="c1">3·4 = 12</span>, dopisz <span class="c2">25</span> → <span class="c4">1225</span></div><div class="ex"><b>85²</b>: <span class="c1">8·9 = 72</span> | <span class="c2">25</span> → <span class="c4">7225</span></div><p class="mut">Działa zawsze, bo (10a+5)² = 100·a(a+1) + 25.</p>`,
+ gen:()=>{const a=R(1,12);const n=a*10+5;return{q:`${n}² = ?`,a:n*n,ex:`${a}·${a+1} = ${a*(a+1)}, dopisz 25 → ${n*n}`}}},
+{id:'rozb',ic:'🧩',t:'Rozbijanie liczb',l:'Podstawa',
+ learn:()=>`<div class="ex"><b>7 × 48</b> = <span class="c1">7 × 40</span> + <span class="c2">7 × 8</span> = 280 + 56 = <span class="c4">336</span></div><div class="ex"><b>67 + 58</b> = 67 + <span class="c1">50</span> + <span class="c2">8</span> = 117 + 8 = <span class="c4">125</span></div><p class="mut">Najpierw duże części (dziesiątki), potem małe. Mózg lubi okrągłe liczby.</p>`,
+ gen:()=>{if(Math.random()<.5){const a=R(3,9),b=R(23,98);return{q:`${a} × ${b} = ?`,a:a*b,ex:`${a}·${b-b%10} + ${a}·${b%10} = ${a*(b-b%10)} + ${a*(b%10)} = ${a*b}`}}const a=R(25,89),b=R(17,79);return{q:`${a} + ${b} = ?`,a:a+b,ex:`${a} + ${b-b%10} = ${a+b-b%10}, + ${b%10} = ${a+b}`}}},
+{id:'komp',ic:'🎯',t:'Do okrągłej i z powrotem',l:'Podstawa',
+ learn:()=>`<div class="ex"><b>98 × 6</b> = <span class="c1">100 × 6</span> − <span class="c2">2 × 6</span> = 600 − 12 = <span class="c4">588</span></div><div class="ex"><b>253 − 97</b> = 253 − <span class="c1">100</span> + <span class="c2">3</span> = <span class="c4">156</span></div><p class="mut">Zaokrąglij, policz łatwo, a potem popraw o to, co dodałeś lub zabrałeś.</p>`,
+ gen:()=>{if(Math.random()<.5){const d=R(1,4),b=P2([19,29,39,49,99,98,97,199,48,59]),a=R(3,9);return{q:`${b} × ${a} = ?`,a:a*b,ex:`${Math.ceil(b/10)*10}·${a} − ${Math.ceil(b/10)*10-b}·${a} = ${Math.ceil(b/10)*10*a} − ${(Math.ceil(b/10)*10-b)*a} = ${a*b}`}}const b=P2([97,98,99,96,195,198]),a=R(b+20,600);const r=Math.ceil(b/100)*100;return{q:`${a} − ${b} = ?`,a:a-b,ex:`${a} − ${r} + ${r-b} = ${a-b}`}}},
+{id:'r5',ic:'✋',t:'Mnożenie przez 5, 25 i 50',l:'Szybki trik',
+ learn:()=>`<div class="ex">× <span class="c1">5</span> = × 10 : 2 → 68 × 5 = 680 : 2 = <span class="c4">340</span></div><div class="ex">× <span class="c2">25</span> = × 100 : 4 → 36 × 25 = 3600 : 4 = <span class="c4">900</span></div><div class="ex">× <span class="c3">50</span> = × 100 : 2 → 46 × 50 = 4600 : 2 = <span class="c4">2300</span></div><div class="ex">: <span class="c1">5</span> = × 2 : 10 → 135 : 5 = 270 : 10 = <span class="c4">27</span></div>`,
+ gen:()=>{const k=P2([5,25,50,'d']);if(k==='d'){const r=R(11,99);return{q:`${r*5} : 5 = ?`,a:r,ex:`${r*5}·2 = ${r*10}, : 10 = ${r}`}}const a=k===25?R(3,40)*2:R(12,98);const m=k===5?'·10 : 2':k===25?'·100 : 4':'·100 : 2';return{q:`${a} × ${k} = ?`,a:a*k,ex:`${a} ${m} = ${a*k}`}}},
+{id:'wed',ic:'🕉️',t:'Liczby blisko 100',l:'Indie – matematyka wedyjska',
+ learn:()=>`<p><b>97 × 94</b> – ile brakuje do 100?</p><div class="ex">97 → brakuje <span class="c1">3</span> · 94 → brakuje <span class="c2">6</span><br>Lewa część: 97 − <span class="c2">6</span> = <b>91</b> (albo 94 − <span class="c1">3</span>, to samo)<br>Prawa część: <span class="c1">3</span> × <span class="c2">6</span> = <b>18</b> (zawsze 2 cyfry)<br>Wynik: <span class="c4">9118</span></div><p class="mut">Gdy iloczyn braków jest jednocyfrowy, dopisz zero: 98 × 97 → 95 | 06 → 9506.</p>`,
+ gen:()=>{const a=R(88,99),b=R(88,99);const p=(100-a)*(100-b);return{q:`${a} × ${b} = ?`,a:a*b,ex:`Braki ${100-a} i ${100-b}. ${a}−${100-b}=${a-(100-b)} | ${100-a}·${100-b}=${String(p).padStart(2,'0')} → ${a*b}`}}},
+{id:'roz2',ic:'⚖️',t:'Symetrycznie wokół okrągłej',l:'Algebra w głowie',
+ learn:()=>`<div class="ex"><b>48 × 52</b> – obie liczby są o <span class="c2">2</span> od <span class="c1">50</span>:<br><span class="c1">50²</span> − <span class="c2">2²</span> = 2500 − 4 = <span class="c4">2496</span></div><p class="mut">Wzór skróconego mnożenia: (a−b)(a+b) = a² − b². Przyda się w 8 klasie i na egzaminie!</p>`,
+ gen:()=>{const m=P2([20,30,40,50,60,70,80,90,100]),d=R(1,6);return{q:`${m-d} × ${m+d} = ?`,a:(m-d)*(m+d),ex:`${m}² − ${d}² = ${m*m} − ${d*d} = ${(m-d)*(m+d)}`}}},
+{id:'proc',ic:'%',t:'Procenty w głowie',l:'Na zakupy',
+ learn:()=>`<div class="ex"><span class="c1">10%</span> = przesuń przecinek: 10% z 340 = 34<br><span class="c2">5%</span> = połowa z 10%: 17<br><span class="c3">15%</span> = 10% + 5% = 34 + 17 = <span class="c4">51</span><br><span class="c1">20%</span> = 2 × 10% · <span class="c1">25%</span> = ćwiartka · <span class="c1">50%</span> = połowa</div><div class="ex">Sztuczka: <b>8% z 50 = 50% z 8 = 4</b> – procenty można zamienić miejscami!</div>`,
+ gen:()=>{if(Math.random()<.3){const a=P2([4,8,12,16,18,24,36]),b=P2([25,50]);return{q:`${a}% z ${b} = ?`,a:a*b/100,ex:`Zamień: ${b}% z ${a} = ${MZ.fmt(a*b/100)}`}}const p=P2([10,5,15,20,25,30,50]),n=R(2,40)*20;return{q:`${p}% z ${n} = ?`,a:n*p/100,ex:p===15?`10% = ${n/10}, 5% = ${n/20}, razem ${MZ.fmt(n*.15)}`:`${p}% z ${n} = ${MZ.fmt(n*p/100)}`}}},
+];
+function P2(a){return a[Math.floor(Math.random()*a.length)]}
+function lines(a,b){const A=[Math.floor(a/10),a%10],B=[Math.floor(b/10),b%10];const g=14,pos=(n,base)=>Array.from({length:n},(_,k)=>base+k*g-(n-1)*g/2);
+ const ax=[pos(A[0],60),pos(A[1],170)],by=[pos(B[0],60),pos(B[1],170)];let s='<svg viewBox="-40 -40 310 310" style="width:100%;max-width:340px;display:block;margin:10px auto"><g transform="rotate(-45 115 115)">';
+ ax.flat().forEach(x=>s+=`<line x1="${x}" y1="10" x2="${x}" y2="220" stroke="#22d3ee" stroke-width="3"/>`);
+ by.flat().forEach(y=>s+=`<line x1="10" y1="${y}" x2="220" y2="${y}" stroke="#facc15" stroke-width="3"/>`);
+ const cc=['#f472b6','#4ade80','#a78bfa'];ax.forEach((xs,i)=>by.forEach((ys,j)=>{const grp=i+j;xs.forEach(x=>ys.forEach(y=>s+=`<circle cx="${x}" cy="${y}" r="5" fill="${cc[grp]}"/>`))}));
+ return s+'</g></svg><p class="mut" style="text-align:center;font-size:13px"><span style="color:#f472b6">●</span> setki · <span style="color:#4ade80">●</span> dziesiątki · <span style="color:#a78bfa">●</span> jedności</p>'}
+// ——— widoki ———
+const best=MZ.load('glowa',{});
+function list(){$('view').classList.add('hide');$('list').classList.remove('hide');$('rec').textContent=MZ.load('sprint',null)??'–';
+ $('ml').innerHTML=M.map(m=>`<button class="card meth" data-id="${m.id}"><div class="ic">${m.ic}</div><span class="lvl">${m.l}</span><h3>${m.t}</h3><p>${best[m.id]!=null?'Najlepiej: '+best[m.id]+'/10':'Nowa metoda'}</p></button>`).join('');
+ document.querySelectorAll('.meth').forEach(b=>b.onclick=()=>open(b.dataset.id))}
+function open(id){const m=M.find(x=>x.id===id);$('list').classList.add('hide');const v=$('view');v.classList.remove('hide');scrollTo(0,0);
+ v.innerHTML=`<div class="card"><span class="lvl">${m.l}</span><h2 style="margin-top:4px">${m.ic} ${m.t}</h2>${m.learn()}<div class="row" style="margin-top:12px"><button class="btn" id="go">Trenuj (10 zadań)</button>${m.flash?'<button class="btn sec" id="fl">⚡ Flash anzan</button>':''}<button class="btn sec" id="bk">← Metody</button></div></div><div id="q" style="margin-top:14px"></div>`;
+ $('bk').onclick=list;$('go').onclick=()=>train(m);if(m.flash)$('fl').onclick=()=>flash(1)}
+function train(m){const qs=Array.from({length:10},m.gen);MZ.quiz($('q'),qs,{again:()=>train(m),back:()=>open(m.id),onEnd:ok=>{if(!(best[m.id]>=ok)){best[m.id]=ok;MZ.save('glowa',best)}}});$('q').scrollIntoView({behavior:'smooth'})}
+function flash(lv){const n=[5,5,6,7,8,8][lv-1]||8,dig=lv<=2?1:2,ms=Math.max(500,1100-lv*120);const nums=Array.from({length:n},()=>dig===1?R(1,9):R(10,99));const sum=nums.reduce((a,b)=>a+b,0);
+ const q=$('q');q.innerHTML=`<div class="card"><div class="row mut"><span>Flash anzan · poziom ${lv}</span><span style="margin-left:auto">${n} liczb · ${ms} ms</span></div><div class="flash" id="fn">Gotów?</div></div>`;q.scrollIntoView({behavior:'smooth'});
+ let i=-1;const fn=$('fn');const step=()=>{i++;if(i<n){fn.textContent='';setTimeout(()=>{fn.textContent=nums[i]},90);setTimeout(step,ms)}else{fn.textContent='= ?';
+  q.insertAdjacentHTML('beforeend',`<div class="card" style="margin-top:10px"><div class="row"><input type="text" inputmode="numeric" id="fa" placeholder="Suma" style="flex:1"><button class="btn" id="fo">Sprawdź</button></div><div class="fb" id="ff"></div><div class="row" style="margin-top:10px"><button class="btn hide" id="fx"></button><button class="btn sec" id="fr">Powtórz poziom</button></div></div>`);
+  const ch=()=>{const g=+$('fa').value===sum;$('ff').className='fb '+(g?'ok':'bad');$('ff').innerHTML=(g?'✅ Brawo! ':'❌ ')+'Liczby: '+nums.join(' + ')+' = <b>'+sum+'</b>';const x=$('fx');x.classList.remove('hide');x.textContent=g?'Poziom '+(lv+1)+' ▶':'Spróbuj jeszcze raz';x.onclick=()=>flash(g?Math.min(lv+1,6):lv)};
+  $('fo').onclick=ch;$('fa').onkeydown=e=>{if(e.key==='Enter')ch()};$('fr').onclick=()=>flash(lv);$('fa').focus()}};
+ setTimeout(step,1200)}
+function sprint(){$('list').classList.add('hide');const v=$('view');v.classList.remove('hide');v.innerHTML='<div id="q"></div><button class="btn sec" style="margin-top:12px" id="bk">← Metody</button>';$('bk').onclick=list;
+ const gens=M.filter(m=>m.id!=='anzan'&&m.id!=='linie').map(m=>m.gen);const qs=Array.from({length:60},()=>P2(gens)());let left=60,ok=0,i=0;
+ const q=$('q');const show=()=>{const t=qs[i];q.innerHTML=`<div class="card"><div class="row"><span class="big" style="font-size:28px">⏱ ${left}s</span><span style="margin-left:auto" class="big">✅ ${ok}</span></div><div class="q">${t.q}</div><input type="text" inputmode="decimal" id="si" autocomplete="off" placeholder="Wpisz i Enter"></div>`;
+  const si=$('si');si.focus();si.oninput=()=>{if(Math.abs(MZ.parse(si.value)-t.a)<1e-6){ok++;i++;show()}};si.onkeydown=e=>{if(e.key==='Enter'){i++;show()}}};
+ show();const tm=setInterval(()=>{left--;const b=q.querySelector('.big');if(b)b.textContent='⏱ '+left+'s';if(left<=0){clearInterval(tm);const r=MZ.load('sprint',0);if(ok>r)MZ.save('sprint',ok);
+  q.innerHTML=`<div class="card"><div class="big">${ok} zadań</div><p>${ok>r?'🏆 Nowy rekord!':'Rekord: '+r}</p><button class="btn" id="ag">Jeszcze raz</button></div>`;$('ag').onclick=sprint}},1000)}
+$('sprint').onclick=sprint;list();
+</script></body></html>
