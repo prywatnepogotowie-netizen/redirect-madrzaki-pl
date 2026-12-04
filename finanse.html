@@ -39,7 +39,7 @@
 
 <section id="t-q"><div id="qz"></div></section>
 </main>
-<script src="mz.js"></script>
+<script src="mz.js?v=2"></script>
 <script>
 const $=id=>document.getElementById(id),zl=x=>x.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł';
 document.querySelectorAll('#tabs .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs .chip').forEach(x=>x.classList.toggle('on',x===b));['b','c','w','q'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));if(b.dataset.t==='q')quiz()});
