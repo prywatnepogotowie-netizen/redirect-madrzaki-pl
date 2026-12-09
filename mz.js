@@ -1,6 +1,6 @@
 // Mądrzaki – wspólne: nagłówek, stopka, silnik quizu
 (function(){
-const H='<header class="top"><a class="logo" href="index.html">🦉 Mądr<span>zaki</span></a><nav><a href="matematyka.html">Matematyka</a><a href="egzamin.html">Egzamin 8</a><a href="w-glowie.html">W głowie</a><a href="angielski.html">Angielski</a><a href="finanse.html">Finanse</a><a href="kontakt.html">Kontakt</a></nav></header>';
+const H='<header class="top"><a class="logo" href="index.html">🦉 Mądr<span>zaki</span></a><nav><a href="klasa.html">🎒 Klasa</a><a href="matematyka.html">Matematyka</a><a href="egzamin.html">Egzamin 8</a><a href="w-glowie.html">W głowie</a><a href="angielski.html">Angielski</a><a href="finanse.html">Finanse</a><a href="kontakt.html">Kontakt</a></nav></header>';
 const F='<footer class="foot">Mądrzaki – nauka dla 10–17 lat. Dla młodszych: <a href="https://bystrzaki.online">Bystrzaki</a>.<br>MedKrak Sp. z o.o., ul. Ujastek 1, 31-752 Kraków · NIP 9452286086 · KRS 0001083404 · tel. 536 465 050 · <a href="mailto:kontakt@bystrzaki.online">kontakt@bystrzaki.online</a><br><a href="kontakt.html">Dane kontaktowe i prywatność</a></footer>';
 document.addEventListener('DOMContentLoaded',()=>{document.body.insertAdjacentHTML('afterbegin',H);document.body.insertAdjacentHTML('beforeend',F)});
 })();

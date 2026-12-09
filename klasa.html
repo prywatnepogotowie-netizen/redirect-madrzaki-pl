@@ -1,0 +1,28 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twoja klasa – wszystko w jednym miejscu | Mądrzaki</title>
+<meta name="description" content="Wybierz klasę 4, 5, 6, 7, 8 albo liceum i zobacz ćwiczenia dopasowane do swojego poziomu: matematyka, angielski, egzamin ósmoklasisty, liczenie w głowie, finanse.">
+<link rel="stylesheet" href="mz.css"><link rel="icon" href="ikona.svg">
+<style>.kl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.kl button{border:2px solid #334155;background:var(--card);color:var(--tx);border-radius:16px;padding:16px 6px;font:800 22px 'Plus Jakarta Sans',sans-serif;cursor:pointer}.kl button small{display:block;font-size:12px;font-weight:600;color:var(--mut)}.kl button.on{background:var(--ac);color:#06202a;border-color:var(--ac)}.kl button.on small{color:#06202a}</style></head><body>
+<main class="wrap">
+<div class="hero"><span class="pill">🎒 Twoja klasa</span><h1>Do której klasy chodzisz?</h1><p class="mut">Wybierz klasę, a pokażemy Ci wszystko, co jest na Twoim poziomie. Zapamiętamy wybór na następny raz.</p></div>
+<div class="kl" id="kl"></div>
+<div id="out"></div>
+</main>
+<script src="mz.js?v=3"></script>
+<script>
+const KL=[4,5,6,7,8,'L'],ANG={4:'A1',5:'A1',6:'A2',7:'A2',8:'B1',L:'B2'};
+const OPIS={4:'Działania pisemne, kolejność działań, zegar, obwód.',5:'Ułamki zwykłe i dziesiętne, podzielność, pole trójkąta, kąty.',6:'Ułamki o różnych mianownikach, liczby ujemne, prędkość, objętość.',7:'Procenty, potęgi, pierwiastki, równania, proporcje.',8:'Pitagoras, koło, średnia, prawdopodobieństwo, graniastosłupy.',L:'Powtórka z całej podstawówki – fundament pod maturę.'};
+let K=new URLSearchParams(location.search).get('k')||MZ.load('klasa',null);
+function draw(){document.getElementById('kl').innerHTML=KL.map(k=>`<button class="${String(k)===String(K)?'on':''}" data-k="${k}">${k==='L'?'Liceum':k}<small>${k==='L'?'1–4':'klasa'}</small></button>`).join('');
+ document.querySelectorAll('#kl button').forEach(b=>b.onclick=()=>{K=b.dataset.k;MZ.save('klasa',K);history.replaceState(null,'','?k='+K);draw()});
+ if(!K){document.getElementById('out').innerHTML='';return}
+ const mk=K==='L'?8:+K,c=[];
+ if(K==='8'||K==='7')c.push(['🎯','Egzamin ósmoklasisty',K==='8'?'Mini-arkusze na czas – to Twój rok! Ćwicz co tydzień.':'Zacznij oswajać się z arkuszem już teraz.','egzamin.html','Najważniejsze w tym roku','#db2777']);
+ c.push(['🧮','Matematyka – '+(K==='L'?'powtórka':'klasa '+K),OPIS[K],'matematyka.html?kl='+mk,'Zadania z wyjaśnieniem']);
+ c.push(['🇬🇧','Angielski – poziom '+ANG[K],K==='8'?'Poziom egzaminu ósmoklasisty.':K==='L'?'Poziom matury rozszerzonej.':'Słówka z wymową i gramatyka.','angielski.html?lv='+ANG[K],'Słówka i gramatyka']);
+ c.push(['🧠','Liczenie w głowie','Soroban, mnożenie liniami, triki – szybciej niż kalkulator.','w-glowie.html','10 metod + sprint']);
+ if(K==='L'||+K>=6)c.push(['💰','Finanse i dorosłe życie',K==='L'?'Pierwsza wypłata, procent składany, jak nie dać się oszukać.':'Kieszonkowe, oszczędzanie i bezpieczeństwo w sieci.','finanse.html','Kalkulatory + quiz']);
+ if(K==='4')c.push(['🦉','Za trudno? Masz młodsze rodzeństwo?','Bystrzaki – gry dla 4–9 lat.','https://bystrzaki.online','Dla młodszych']);
+ document.getElementById('out').innerHTML='<h2>'+(K==='L'?'Liceum':'Klasa '+K)+' – Twój plan</h2><div class="grid">'+c.map(x=>`<a class="card" href="${x[3]}"${x[5]?` style="border-color:${x[5]}"`:''}><div class="ic">${x[0]}</div><h3>${x[1]}</h3><p>${x[2]}</p><span class="tag">${x[4]}</span></a>`).join('')+'</div><div class="card" style="margin-top:14px"><h3>💡 Plan na tydzień</h3><p class="mut">3 × matematyka (10 zadań) · 2 × angielski · 1 × sprint w głowie'+(K==='8'?' · 1 × arkusz egzaminacyjny':'')+'. Wystarczy 15 minut dziennie.</p></div>'}
+draw();
+</script></body></html>

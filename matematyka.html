@@ -11,9 +11,9 @@
 </div>
 <div id="game" style="margin-top:16px"></div>
 </main>
-<script src="mz.js?v=2"></script><script src="mat-gen.js"></script>
+<script src="mz.js?v=3"></script><script src="mat-gen.js"></script>
 <script>
-let K=MZ.load('kl',7);
+const _q=new URLSearchParams(location.search);let K=+_q.get('kl')||MZ.load('kl',7);if(_q.get('kl'))MZ.save('kl',K);
 const kl=document.getElementById('kl'),tp=document.getElementById('tp'),game=document.getElementById('game'),pick=document.getElementById('pick');
 function drawK(){kl.innerHTML=[4,5,6,7,8].map(k=>`<button class="chip ${k==K?'on':''}" data-k="${k}">Klasa ${k}</button>`).join('');
  kl.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{K=+b.dataset.k;MZ.save('kl',K);drawK();drawT()})}
