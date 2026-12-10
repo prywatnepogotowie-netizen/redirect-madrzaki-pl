@@ -72,3 +72,4 @@ document.addEventListener('DOMContentLoaded',()=>{
  c.onpointermove=e=>{if(!dn)return;const[nx,ny]=p(e);x.globalCompositeOperation=er?'destination-out':'source-over';x.strokeStyle=col;x.lineWidth=er?26:3;x.beginPath();x.moveTo(lx,ly);x.lineTo(nx,ny);x.stroke();lx=nx;ly=ny};
  c.onpointerup=c.onpointercancel=()=>dn=false;
 });
+(function(){try{if(window.__bzHit)return;var s=document.createElement('script');s.src='/stat.js?v=1';s.defer=true;document.head.appendChild(s)}catch(e){}})();
