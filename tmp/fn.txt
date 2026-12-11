@@ -1,0 +1,130 @@
+// Supabase Edge Function "madrzaki": płatność Przelewy24 za Mądrzaki Pro + kod MZ1 (działa tylko na madrzaki.pl) + faktura VAT 23% (Fakturowo).
+// Ten sam sklep Przelewy24 i te same sekrety co funkcja "bystrzaki": BZ_P24_MERCHANT_ID, BZ_P24_POS_ID, BZ_P24_API_KEY, BZ_P24_CRC, BZ_P24_SANDBOX, FAKTUROWO_API_ID.
+// Klucz podpisu: wspólny z Bystrzakami (tabela bz_keys). Kody Mądrzaków mają przedrostek MZ1, więc nie odblokują Bystrzaków (i odwrotnie).
+// Zamówienia: tabela bz_orders, plany "zm" (31 dni) i "zy" (366 dni). Ustawienie funkcji: Verify JWT = OFF.
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const E = (k: string) => Deno.env.get(k) ?? "";
+const MID = Number(E("BZ_P24_MERCHANT_ID")), POS = Number(E("BZ_P24_POS_ID") || E("BZ_P24_MERCHANT_ID"));
+const HOST = E("BZ_P24_SANDBOX") === "0" ? "https://secure.przelewy24.pl" : "https://sandbox.przelewy24.pl";
+const AUTH = "Basic " + btoa(`${POS}:${E("BZ_P24_API_KEY")}`);
+const SITE = "https://madrzaki.pl";
+const PLANS: Record<string, { amount: number; days: number; name: string; short: string }> = {
+  zm: { amount: 1499, days: 31, name: "Mądrzaki Pro – dostęp na 31 dni (usługa elektroniczna)", short: "Mądrzaki Pro – 31 dni" },
+  zy: { amount: 9900, days: 366, name: "Mądrzaki Pro – dostęp na 366 dni (usługa elektroniczna)", short: "Mądrzaki Pro – 366 dni" },
+};
+const db = createClient(E("SUPABASE_URL"), E("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
+const cors = { "Access-Control-Allow-Origin": SITE, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "authorization, content-type, apikey" };
+const json = (d: unknown, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+
+async function sign(o: Record<string, unknown>) {
+  const b = await crypto.subtle.digest("SHA-384", new TextEncoder().encode(JSON.stringify(o)));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+const b64u = (a: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+async function privKey() {
+  const { data } = await db.from("bz_keys").select("priv").eq("id", 1).maybeSingle();
+  if (!data) return null;
+  return crypto.subtle.importKey("jwk", data.priv, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+}
+async function makeCode(plan: string, days: number) {
+  const k = await privKey(); if (!k) throw new Error("brak klucza");
+  const e = new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
+  const body = new TextEncoder().encode(JSON.stringify({ e, p: plan, s: "mz" }));
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k, body);
+  return { code: `MZ1.${b64u(body)}.${b64u(sig)}`, e };
+}
+
+const T = (v: unknown, n = 120) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+function cleanInv(b: any) {
+  if (b?.typ === "firma") {
+    const nip = T(b.nip, 20).replace(/[^0-9]/g, "");
+    const i = { typ: "firma", nazwa: T(b.nazwa, 200), nip, ulica: T(b.ulica), kod: T(b.kod, 10), miasto: T(b.miasto, 60) };
+    return i.nazwa && nip.length === 10 && i.ulica && i.kod && i.miasto ? i : null;
+  }
+  const i = { typ: "osoba", imie: T(b?.imie, 60), nazwisko: T(b?.nazwisko, 80) };
+  return i.imie && i.nazwisko ? i : null;
+}
+
+async function invoice(o: any, orderId: number, code: string, e: string) {
+  const key = E("FAKTUROWO_API_ID"); if (!key) return;
+  const i = o.invoice ?? {}, d = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Warsaw" }));
+  const dd = `${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}`;
+  const P = PLANS[o.plan], link = `${SITE}/pro.html#kod=${encodeURIComponent(code)}`;
+  const f: Record<string, string> = {
+    api_id: key, api_zadanie: "1", dokument_dostep: "1", dokument_rodzaj: "0", dokument_data_w: dd, dokument_data_s: dd,
+    dokument_zaplata: "20", dokument_status: "1", dokument_zaplacono: (o.amount / 100).toFixed(2), dokument_miejsce: "Kraków",
+    dokument_uwagi: `Zapłacono przez Przelewy24, nr transakcji ${orderId}.`,
+    dokument_email: o.email, dokument_tytul: "Mądrzaki Pro – Twój kod dostępu i faktura",
+    dokument_tresc: `Dziękujemy za zakup Mądrzaki Pro!\n\nAby włączyć Pro, otwórz ten link na telefonie lub komputerze, na którym się uczysz:\n${link}\n\nAlbo wpisz kod na stronie ${SITE}/pro.html:\n${code}\n\nPro jest ważne do ${e.split("-").reverse().join(".")}. W załączniku faktura.\n\nZespół Mądrzaki (MedKrak sp. z o.o.)`,
+    nabywca_email: o.email, nabywca_kraj: "PL",
+    produkt_nazwa: P.name, produkt_jm: "1", produkt_ilosc: "1", produkt_stawka_vat: "23", produkt_wartosc_brutto: (o.amount / 100).toFixed(2),
+  };
+  if (i.typ === "firma") Object.assign(f, { nabywca_osoba: "0", nabywca_nazwa: i.nazwa, nabywca_nip: i.nip, nabywca_nip_oznaczenie: "0", nabywca_ulica: i.ulica, nabywca_kod: i.kod, nabywca_miasto: i.miasto, nabywca_pole: "1" });
+  else Object.assign(f, { nabywca_osoba: "1", nabywca_imie: i.imie, nabywca_nazwisko: i.nazwisko });
+  try {
+    const r = await fetch("https://konto.fakturowo.pl/api", { method: "POST", body: new URLSearchParams(f) });
+    const lines = (await r.text()).trim().split(/\r?\n/);
+    if (lines[0] === "1") await db.from("bz_orders").update({ invoice_no: lines[1], invoice_url: lines[2] ?? null, invoice_err: null }).eq("session_id", o.session_id);
+    else await db.from("bz_orders").update({ invoice_err: lines.slice(1).join(" ").slice(0, 500) || "błąd Fakturowo" }).eq("session_id", o.session_id);
+  } catch (err) {
+    await db.from("bz_orders").update({ invoice_err: String(err).slice(0, 500) }).eq("session_id", o.session_id);
+  }
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const a = new URL(req.url).searchParams.get("a");
+
+  if (a === "register") {
+    const b = await req.json().catch(() => ({}));
+    const plan = b?.plan === "zm" ? "zm" : b?.plan === "zy" ? "zy" : "";
+    const email = T(b?.email, 120).toLowerCase();
+    const inv = cleanInv(b?.inv);
+    if (!plan) return json({ error: "Wybierz pakiet." }, 400);
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(email)) return json({ error: "Podaj poprawny adres e-mail." }, 400);
+    if (!inv) return json({ error: "Uzupełnij dane do faktury." }, 400);
+    if (!b?.zgoda) return json({ error: "Zaznacz zgodę na natychmiastowy dostęp." }, 400);
+    const P = PLANS[plan], sessionId = crypto.randomUUID();
+    const ins = await db.from("bz_orders").insert({ session_id: sessionId, email, plan, amount: P.amount, invoice: inv });
+    if (ins.error) return json({ error: "Nie udało się zapisać zamówienia. Spróbuj za chwilę." }, 500);
+    const body = {
+      merchantId: MID, posId: POS, sessionId, amount: P.amount, currency: "PLN",
+      description: P.short, email, country: "PL", language: "pl",
+      urlReturn: `${SITE}/pro.html?s=${sessionId}`,
+      urlStatus: `${E("SUPABASE_URL")}/functions/v1/madrzaki?a=notify`,
+      sign: await sign({ sessionId, merchantId: MID, amount: P.amount, currency: "PLN", crc: E("BZ_P24_CRC") }),
+    };
+    const r = await fetch(`${HOST}/api/v1/transaction/register`, { method: "POST", headers: { Authorization: AUTH, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d?.data?.token) return json({ error: "Przelewy24 odrzuciły transakcję. Spróbuj za chwilę." }, 502);
+    return json({ url: `${HOST}/trnRequest/${d.data.token}` });
+  }
+
+  if (a === "notify") {
+    const n = await req.json();
+    const expected = await sign({ merchantId: n.merchantId, posId: n.posId, sessionId: n.sessionId, amount: n.amount, originAmount: n.originAmount, currency: n.currency, orderId: n.orderId, methodId: n.methodId, statement: n.statement, crc: E("BZ_P24_CRC") });
+    if (expected !== n.sign || n.merchantId !== MID) return new Response("bad sign", { status: 400 });
+    const { data: o } = await db.from("bz_orders").select("*").eq("session_id", n.sessionId).maybeSingle();
+    if (!o || !PLANS[o.plan] || o.amount !== n.amount || n.currency !== "PLN") return new Response("unknown order", { status: 400 });
+    if (o.status === "paid") return new Response("OK");
+    const v = await fetch(`${HOST}/api/v1/transaction/verify`, { method: "PUT", headers: { Authorization: AUTH, "Content-Type": "application/json" }, body: JSON.stringify({
+      merchantId: MID, posId: POS, sessionId: n.sessionId, amount: n.amount, currency: "PLN", orderId: n.orderId,
+      sign: await sign({ sessionId: n.sessionId, orderId: n.orderId, amount: n.amount, currency: "PLN", crc: E("BZ_P24_CRC") }) }) });
+    if (!v.ok) return new Response("verify failed", { status: 502 });
+    const { code, e } = await makeCode(o.plan, PLANS[o.plan].days);
+    await db.from("bz_orders").update({ status: "paid", p24_order_id: n.orderId, code, expires: e }).eq("session_id", n.sessionId);
+    await invoice(o, n.orderId, code, e);
+    return new Response("OK");
+  }
+
+  if (a === "code") {
+    const s = new URL(req.url).searchParams.get("s") ?? "";
+    if (!/^[0-9a-f-]{36}$/.test(s)) return json({ status: "unknown" });
+    const { data: o } = await db.from("bz_orders").select("status, code, expires, plan").eq("session_id", s).maybeSingle();
+    if (!o || !PLANS[o.plan]) return json({ status: "unknown" });
+    return json(o.status === "paid" ? { status: "paid", code: o.code, e: o.expires } : { status: o.status });
+  }
+  return new Response("not found", { status: 404 });
+});
