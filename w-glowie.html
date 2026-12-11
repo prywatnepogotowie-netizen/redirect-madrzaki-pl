@@ -15,7 +15,7 @@
 <div class="card" style="margin-top:16px"><h3>⚡ Sprint 60 sekund</h3><p class="mut">Zadania ze wszystkich metod. Ile zdążysz? Rekord: <b id="rec">–</b></p><button class="btn" id="sprint">Start</button></div></div>
 <div id="view" class="hide"></div>
 </main>
-<script src="mz.js?v=4"></script>
+<script src="mz.js?v=5"></script>
 <script>
 const R=MZ.rnd,$=id=>document.getElementById(id);
 // ——— soroban SVG ———
@@ -127,9 +127,10 @@ function linesLesson(a,b){const A=[Math.floor(a/10),a%10],B=[Math.floor(b/10),b%
 // ——— widoki ———
 const best=MZ.load('glowa',{});
 function list(){$('view').classList.add('hide');$('list').classList.remove('hide');$('rec').textContent=MZ.load('sprint',null)??'–';
- $('ml').innerHTML=M.map(m=>`<button class="card meth" data-id="${m.id}"><div class="ic">${m.ic}</div><span class="lvl">${m.l}</span><h3>${m.t}</h3><p>${best[m.id]!=null?'Najlepiej: '+best[m.id]+'/10':'Nowa metoda'}</p></button>`).join('');
+ $('ml').innerHTML=M.map(m=>`<button class="card meth" data-id="${m.id}"><div class="ic">${m.ic}</div><span class="lvl">${m.l}</span><h3>${m.t}${FREE.includes(m.id)?'':MZ.lockBadge()}</h3><p>${best[m.id]!=null?'Najlepiej: '+best[m.id]+'/10':'Nowa metoda'}</p></button>`).join('');
  document.querySelectorAll('.meth').forEach(b=>b.onclick=()=>open(b.dataset.id))}
-function open(id){const m=M.find(x=>x.id===id);$('list').classList.add('hide');const v=$('view');v.classList.remove('hide');scrollTo(0,0);
+const FREE=['rozb','komp','r5','r11'];
+function open(id){const m=M.find(x=>x.id===id);if(!FREE.includes(id)&&!MZ.isPro()){$('list').classList.add('hide');const v=$('view');v.classList.remove('hide');scrollTo(0,0);v.innerHTML=`<div class="card"><span class="lvl">${m.l}</span><h2 style="margin-top:4px">${m.ic} ${m.t}</h2></div>`+MZ.lockHTML(m.t+' – Mądrzaki Pro','Za darmo: rozbijanie liczb, do okrągłej i z powrotem, ×5/×25/×50 i ×11.')+'<button class="btn sec" id="bk" style="margin-top:10px">← Metody</button>';$('bk').onclick=list;return}$('list').classList.add('hide');const v=$('view');v.classList.remove('hide');scrollTo(0,0);
  v.innerHTML=`<div class="card"><span class="lvl">${m.l}</span><h2 style="margin-top:4px">${m.ic} ${m.t}</h2>${m.learn()}<div class="row" style="margin-top:12px"><button class="btn" id="go">${m.custom?'🧮 Ćwicz na liczydle':'Trenuj (10 zadań)'}</button>${m.id==='anzan'?'<button class="btn sec" id="fl">⚡ Flash anzan</button>':''}${m.flash?'<button class="btn sec" id="fl">⚡ Flash anzan</button>':''}<button class="btn sec" id="bk">← Metody</button></div></div><div id="q" style="margin-top:14px"></div>`;
  $('bk').onclick=list;$('go').onclick=()=>m.custom?m.custom():train(m);if(m.flash)$('fl').onclick=()=>flash(1);if(m.init)m.init()}
 function train(m){const qs=Array.from({length:10},m.gen);MZ.quiz($('q'),qs,{again:()=>train(m),back:()=>open(m.id),onEnd:ok=>{if(!(best[m.id]>=ok)){best[m.id]=ok;MZ.save('glowa',best)}}});$('q').scrollIntoView({behavior:'smooth'})}

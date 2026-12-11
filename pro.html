@@ -1,0 +1,92 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mądrzaki Pro – wszystkie ćwiczenia, egzamin ósmoklasisty bez limitu | Mądrzaki</title>
+<meta name="description" content="Mądrzaki Pro: matematyka klas 7–8, angielski B1–B2, mini-arkusze egzaminu ósmoklasisty bez limitu, podpowiedzi krok po kroku i wszystkie metody liczenia w głowie. 14,99 zł za miesiąc lub 99 zł za rok.">
+<link rel="stylesheet" href="mz.css"><link rel="icon" href="ikona.svg">
+<style>
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:14px 0}
+.plan{cursor:pointer;border:3px solid #334155;position:relative}
+.plan.on{border-color:var(--y);background:#2a2f1a}
+.plan .pr{font-size:34px;font-weight:800;color:var(--y)}
+.plan .best{position:absolute;top:-12px;right:14px;background:var(--y);color:#111;font-weight:800;font-size:12px;padding:3px 10px;border-radius:99px}
+.cmp{width:100%;border-collapse:collapse;margin-top:8px}.cmp td,.cmp th{padding:10px 8px;border-bottom:1px solid #334155;text-align:left;font-size:15px}.cmp th{color:var(--mut);font-size:13px}
+.cmp td:nth-child(2),.cmp td:nth-child(3),.cmp th:nth-child(2),.cmp th:nth-child(3){text-align:center}
+label.f{display:block;margin:10px 0 4px;font-weight:700;font-size:14px}
+input.t{width:100%;padding:12px 14px;border-radius:12px;border:2px solid #334155;background:#0f172a;color:var(--tx);font:16px 'Plus Jakarta Sans',sans-serif}
+label.chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:14px}label.chk input{width:20px;height:20px;flex:none;margin-top:2px}
+.tabs{display:flex;gap:8px;margin:8px 0}.tabs button{flex:1}
+.err{color:var(--bad);font-weight:700;min-height:22px;margin-top:8px}
+.okb{border-color:var(--ok)!important}
+</style></head><body>
+<main class="wrap">
+<div class="hero"><span class="pill">⭐ Mądrzaki Pro</span><h1>Ucz się bez limitów</h1><p class="mut">Część Mądrzaków jest za darmo. Pro odblokowuje resztę: starsze klasy, trudniejszy angielski, egzamin ósmoklasisty bez limitu i podpowiedzi krok po kroku.</p></div>
+
+<div id="status"></div>
+
+<div class="card"><h3>Co dostajesz</h3>
+<table class="cmp"><tr><th></th><th>Za darmo</th><th>Pro</th></tr>
+<tr><td>Matematyka klasy 4–6</td><td>✅</td><td>✅</td></tr>
+<tr><td>Matematyka klasy 7–8 (egzamin ósmoklasisty)</td><td>🔒</td><td>✅</td></tr>
+<tr><td>Angielski A1–A2</td><td>✅</td><td>✅</td></tr>
+<tr><td>Angielski B1–B2</td><td>🔒</td><td>✅</td></tr>
+<tr><td>Mini-arkusze egzaminu ósmoklasisty na czas</td><td>1 dziennie z przedmiotu</td><td>bez limitu</td></tr>
+<tr><td>Podpowiedzi krok po kroku przy zadaniach</td><td>3 dziennie</td><td>bez limitu</td></tr>
+<tr><td>Liczenie w głowie: rozbijanie, do okrągłej, ×5 / ×25 / ×50, ×11</td><td>✅</td><td>✅</td></tr>
+<tr><td>Liczenie w głowie: soroban (anzan), mnożenie liniami, kwadraty, metody indyjskie, procenty</td><td>🔒</td><td>✅</td></tr>
+<tr><td>Omówienia próbnych egzaminów CKE, finanse, brudnopis</td><td>✅</td><td>✅</td></tr>
+</table></div>
+
+<h2>Wybierz pakiet</h2>
+<div class="plans">
+ <div class="card plan" data-p="zm"><h3>Pro – miesiąc</h3><div class="pr">14,99 zł</div><p>31 dni dostępu</p></div>
+ <div class="card plan on" data-p="zy"><span class="best">najtaniej</span><h3>Pro – rok</h3><div class="pr">99 zł</div><p>366 dni · wychodzi 8,25 zł miesięcznie</p></div>
+</div>
+<p class="mut" style="font-size:14px">Płatność jednorazowa przez Przelewy24 (BLIK, przelew, karta). <b>Nie odnawia się automatycznie.</b> Kod przychodzi od razu e-mailem razem z fakturą.</p>
+
+<div class="card" id="form"><h3>Dane do zamówienia</h3>
+<p class="mut" style="font-size:14px">Zamówienie składa osoba pełnoletnia, np. rodzic ucznia.</p>
+<label class="f" for="em">E-mail (tu wyślemy kod i fakturę)</label><input class="t" id="em" type="email" autocomplete="email" placeholder="np. rodzic@poczta.pl">
+<div class="tabs"><button class="btn" id="tO" type="button">Osoba prywatna</button><button class="btn sec" id="tF" type="button">Firma (faktura na NIP)</button></div>
+<div id="fO"><label class="f" for="im">Imię</label><input class="t" id="im" autocomplete="given-name"><label class="f" for="nz">Nazwisko</label><input class="t" id="nz" autocomplete="family-name"></div>
+<div id="fF" class="hide"><label class="f" for="fn">Nazwa firmy</label><input class="t" id="fn"><label class="f" for="np">NIP</label><input class="t" id="np" inputmode="numeric"><label class="f" for="ul">Ulica i numer</label><input class="t" id="ul"><label class="f" for="kp">Kod pocztowy</label><input class="t" id="kp"><label class="f" for="mi">Miasto</label><input class="t" id="mi"></div>
+<label class="chk"><input type="checkbox" id="c1"> <span>Akceptuję <a href="regulamin.html" target="_blank">Regulamin</a>.</span></label>
+<label class="chk"><input type="checkbox" id="c2"> <span>Chcę dostać dostęp od razu i wiem, że po jego udostępnieniu tracę prawo odstąpienia od umowy (art. 38 ust. 1 pkt 13 ustawy o prawach konsumenta).</span></label>
+<button class="btn" id="buy" style="width:100%;margin-top:6px">Zamawiam i płacę</button><div class="err" id="err"></div>
+</div>
+
+<div class="card" id="mam-kod" style="margin-top:16px"><h3>Masz już kod?</h3><p class="mut" style="font-size:14px">Wklej kod z e-maila (zaczyna się od „MZ1.”). Możesz go wpisać na każdym urządzeniu, na którym się uczysz.</p>
+<input class="t" id="kod" placeholder="MZ1.…" autocomplete="off"><button class="btn sec" id="akt" style="margin-top:8px">Aktywuj</button><div class="err" id="kerr"></div></div>
+<p class="mut" style="font-size:13px;margin:24px 0">Sprzedawca: MedKrak Sp. z o.o., ul. Ujastek 1, 31-752 Kraków, NIP 9452286086. Pytania: <a href="mailto:kontakt@bystrzaki.online">kontakt@bystrzaki.online</a>, tel. 536 465 050.</p>
+</main>
+<script src="mz.js?v=5"></script>
+<script>
+const FN='https://djysqborsvrfdjgjbehm.supabase.co/functions/v1/madrzaki';
+const $=id=>document.getElementById(id);let plan='zy',typ='osoba';
+document.querySelectorAll('.plan').forEach(p=>p.onclick=()=>{document.querySelectorAll('.plan').forEach(x=>x.classList.remove('on'));p.classList.add('on');plan=p.dataset.p});
+$('tO').onclick=()=>{typ='osoba';$('fO').classList.remove('hide');$('fF').classList.add('hide');$('tO').className='btn';$('tF').className='btn sec'};
+$('tF').onclick=()=>{typ='firma';$('fF').classList.remove('hide');$('fO').classList.add('hide');$('tF').className='btn';$('tO').className='btn sec'};
+function status(){const e=MZ.proExp();$('status').innerHTML=MZ.isPro()?`<div class="card okb" style="margin-bottom:14px"><h3>✅ Masz Mądrzaki Pro</h3><p>Dostęp ważny do ${e.split('-').reverse().join('.')}. Wszystko jest odblokowane na tym urządzeniu.</p><div class="row" style="margin-top:8px"><a class="btn" href="matematyka.html">🧮 Matematyka</a><a class="btn sec" href="egzamin.html">🎯 Egzamin 8</a></div></div>`:''}
+MZ.proReady.then(status);
+$('buy').onclick=async()=>{const err=$('err');err.textContent='';
+ const em=$('em').value.trim();let inv;
+ if(typ==='osoba')inv={typ,imie:$('im').value,nazwisko:$('nz').value};else inv={typ,nazwa:$('fn').value,nip:$('np').value,ulica:$('ul').value,kod:$('kp').value,miasto:$('mi').value};
+ if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)){err.textContent='Podaj poprawny adres e-mail.';return}
+ if(typ==='osoba'&&(!inv.imie.trim()||!inv.nazwisko.trim())){err.textContent='Podaj imię i nazwisko do faktury.';return}
+ if(typ==='firma'&&(!inv.nazwa.trim()||inv.nip.replace(/\D/g,'').length!==10||!inv.ulica.trim()||!inv.kod.trim()||!inv.miasto.trim())){err.textContent='Uzupełnij dane firmy (NIP ma 10 cyfr).';return}
+ if(!$('c1').checked||!$('c2').checked){err.textContent='Zaznacz obie zgody.';return}
+ $('buy').disabled=true;$('buy').textContent='Łączę z Przelewy24…';
+ try{const r=await fetch(FN+'?a=register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan,email:em,inv,zgoda:true})});const d=await r.json();
+  if(d.url){location.href=d.url;return}err.textContent=d.error||'Coś poszło nie tak. Spróbuj za chwilę.'}catch(e){err.textContent='Brak połączenia. Spróbuj za chwilę.'}
+ $('buy').disabled=false;$('buy').textContent='Zamawiam i płacę'};
+async function act(code,msgEl){const d=await MZ.activatePro(code);
+ if(d&&!d.expired){status();msgEl.textContent='';scrollTo(0,0);return true}
+ msgEl.textContent=d&&d.expired?'Ten kod wygasł '+d.e.split('-').reverse().join('.')+'.':'Ten kod nie jest poprawny. Sprawdź, czy skopiowałeś go w całości (zaczyna się od „MZ1.”).';return false}
+$('akt').onclick=()=>act($('kod').value,$('kerr'));
+// powrót z płatności: ?s=… → pobieramy kod
+(async function(){const s=new URLSearchParams(location.search).get('s');const h=location.hash.match(/kod=([^&]+)/);
+ if(h){await act(decodeURIComponent(h[1]),$('kerr'));history.replaceState(null,'','pro.html')}
+ if(!s)return;$('status').innerHTML='<div class="card" style="margin-bottom:14px"><h3>⏳ Sprawdzam płatność…</h3><p class="mut">To trwa zwykle kilka sekund.</p></div>';
+ for(let i=0;i<20;i++){try{const d=await (await fetch(FN+'?a=code&s='+encodeURIComponent(s))).json();
+   if(d.status==='paid'&&d.code){await act(d.code,$('kerr'));history.replaceState(null,'','pro.html');$('status').insertAdjacentHTML('beforeend','<p class="mut">Kod wysłaliśmy też e-mailem razem z fakturą – przyda się na innych urządzeniach.</p>');return}}catch(e){}
+  await new Promise(r=>setTimeout(r,3000))}
+ $('status').innerHTML='<div class="card" style="margin-bottom:14px"><h3>Płatność jeszcze się księguje</h3><p>Kod przyjdzie e-mailem w ciągu kilku minut. Wpisz go niżej w polu „Masz już kod?”.</p></div>'})();
+</script></body></html>

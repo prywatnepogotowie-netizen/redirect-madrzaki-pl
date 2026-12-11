@@ -1,8 +1,8 @@
 // Mądrzaki – wspólne: nagłówek, stopka, silnik quizu
 var EMBED=/[?&]embed=1/.test(location.search);
 (function(){
-const H='<header class="top"><a class="logo" href="index.html">🦉 Mądr<span>zaki</span></a><nav><a href="klasa.html">🎒 Klasa</a><a href="matematyka.html">Matematyka</a><a href="egzamin.html">Egzamin 8</a><a href="w-glowie.html">W głowie</a><a href="angielski.html">Angielski</a><a href="finanse.html">Finanse</a><a href="kontakt.html">Kontakt</a></nav></header>';
-const F='<footer class="foot">Mądrzaki – nauka dla 10–17 lat. Dla młodszych: <a href="https://bystrzaki.online">Bystrzaki</a>.<br>MedKrak Sp. z o.o., ul. Ujastek 1, 31-752 Kraków · NIP 9452286086 · KRS 0001083404 · tel. 536 465 050 · <a href="mailto:kontakt@bystrzaki.online">kontakt@bystrzaki.online</a><br><a href="kontakt.html">Dane kontaktowe i prywatność</a></footer>';
+const H='<header class="top"><a class="logo" href="index.html">🦉 Mądr<span>zaki</span></a><nav><a href="klasa.html">🎒 Klasa</a><a href="matematyka.html">Matematyka</a><a href="egzamin.html">Egzamin 8</a><a href="w-glowie.html">W głowie</a><a href="angielski.html">Angielski</a><a href="finanse.html">Finanse</a><a href="pro.html" style="color:var(--y);font-weight:800">⭐ Pro</a><a href="kontakt.html">Kontakt</a></nav></header>';
+const F='<footer class="foot">Mądrzaki – nauka dla 10–17 lat. Dla młodszych: <a href="https://bystrzaki.online">Bystrzaki</a>.<br>MedKrak Sp. z o.o., ul. Ujastek 1, 31-752 Kraków · NIP 9452286086 · KRS 0001083404 · tel. 536 465 050 · <a href="mailto:kontakt@bystrzaki.online">kontakt@bystrzaki.online</a><br><a href="kontakt.html">Dane kontaktowe i prywatność</a> · <a href="regulamin.html">Regulamin</a> · <a href="pro.html">Mądrzaki Pro</a></footer>';
 
 document.addEventListener('DOMContentLoaded',()=>{if(EMBED){document.body.classList.add('embed');return}document.body.insertAdjacentHTML('afterbegin',H);document.body.insertAdjacentHTML('beforeend',F)});
 })();
@@ -88,3 +88,19 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 (function(){try{if(window.__bzHit)return;var s=document.createElement('script');s.src='/stat.js?v=1';s.defer=true;document.head.appendChild(s)}catch(e){}})();
 (function(){if(/[?&]embed=1/.test(location.search))return;try{var f=document.createElement('script');f.src='/feedback.js?v=20261211';f.defer=true;document.head.appendChild(f)}catch(e){}})();
+// ——— Mądrzaki Pro (kod MZ1 podpisany ECDSA P-256, sprawdzany w przeglądarce) ———
+(function(){
+ const PUBS=["MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIVF7x80L4wFE2uxjbw2EkJZ+R4wVFJXFEG288olTgjE+P4S9hpuf3R5jaT3UjAbV5AMGk0n0PpBpkynEKLPp+g==","MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5adQcec1w4sjwEVdq3tW7y/btd5d8DEw86x/O3c+8pec+ds1QjBrcxHQNJZQXaXJsYGl3+KArWUIDz/qUAeuKg=="];
+ const today=()=>new Date().toISOString().slice(0,10);
+ function b64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+ async function verify(code){if(!code||!/^MZ1\./.test(code)||!window.crypto||!crypto.subtle)return null;const p=code.split('.');if(p.length!==3)return null;
+  try{for(const pub of PUBS){const k=await crypto.subtle.importKey('spki',b64u(pub),{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+   if(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,b64u(p[2]),b64u(p[1]))){const d=JSON.parse(new TextDecoder().decode(b64u(p[1])));if(!/^z[my]$/.test(d.p))return null;return d.e<today()?{expired:true,e:d.e}:d}}}catch(e){}return null}
+ MZ.isPro=()=>{const e=MZ.load('pro-exp',null);return !!e&&e>=today()};
+ MZ.proExp=()=>MZ.load('pro-exp',null);
+ MZ.activatePro=async code=>{code=(code||'').trim().replace(/\s+/g,'');const d=await verify(code);if(d&&!d.expired){MZ.save('pro',code);MZ.save('pro-exp',d.e)}return d};
+ MZ.proReady=verify(MZ.load('pro',null)).then(d=>{if(d&&!d.expired)MZ.save('pro-exp',d.e);else{try{localStorage.removeItem('mz-pro-exp')}catch(e){}}return MZ.isPro()});
+ MZ.daily=(k,n)=>{if(MZ.isPro())return true;const t=today(),o=MZ.load('daily',{});if(o.d!==t){o.d=t;o.c={}}const c=o.c[k]||0;if(c>=n)return false;o.c[k]=c+1;MZ.save('daily',o);return true};
+ MZ.lockHTML=(what,why)=>`<div class="card" style="border-color:var(--y);text-align:center;margin-top:10px"><div class="ic">🔒</div><h3>${what}</h3><p>${why||'To jest w Mądrzaki Pro.'} Pro: od 14,99 zł za miesiąc, bez reklam i bez automatycznego odnawiania.</p><div class="row" style="justify-content:center;margin-top:10px"><a class="btn" href="pro.html" target="_top">⭐ Zobacz Mądrzaki Pro</a><a class="btn sec" href="pro.html#mam-kod" target="_top">Mam kod</a></div></div>`;
+ MZ.lockBadge=()=>MZ.isPro()?'':' 🔒';
+})();

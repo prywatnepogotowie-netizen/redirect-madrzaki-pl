@@ -13,7 +13,7 @@
 <div id="game" style="margin-top:16px"></div>
 <div class="card" style="margin-top:20px"><h3>Jak wygląda prawdziwy egzamin?</h3><p class="mut">Polski trwa 150 min, matematyka 125 min, język obcy 110 min (dla uczniów z dostosowaniami dłużej). Są zadania zamknięte i otwarte. Tu ćwiczysz szybkie zadania zamknięte, żeby wyrobić tempo i wyłapać luki.</p></div>
 </main>
-<script src="mz.js?v=4"></script><script src="mat-gen.js"></script><script src="ang-dane.js"></script>
+<script src="mz.js?v=5"></script><script src="mat-gen.js"></script><script src="ang-dane.js"></script>
 <script>
 const POL=[
 ['Który wyraz jest zapisany poprawnie?',['chamak','hamak','hamag','chamag'],1,'Hamak piszemy przez „h”.'],
@@ -52,7 +52,7 @@ function anQs(){return MZ.shuf([...angQs('A2','g',6),...angQs('B1','g',7),...ang
 const E={m:[matQs,1800],p:[plQs,1200],a:[anQs,1200]};
 const pick=document.getElementById('pick'),game=document.getElementById('game');
 function badges(){const b=MZ.load('exam',{});['m','p','a'].forEach(k=>document.getElementById('b'+k).textContent=b[k]!=null?'Najlepiej: '+b[k]+'%':'Nie pisano')}
-function start(k){pick.classList.add('hide');scrollTo(0,0);const qs=E[k][0]();
+function start(k){if(!MZ.daily('exam_'+k,1)){game.innerHTML=MZ.lockHTML('Kolejny arkusz dzisiaj – Mądrzaki Pro','Za darmo piszesz 1 mini-arkusz dziennie z każdego przedmiotu. Jutro znowu możesz.');game.scrollIntoView({behavior:'smooth'});return}pick.classList.add('hide');scrollTo(0,0);const qs=E[k][0]();
  MZ.quiz(game,qs,{exam:1,time:E[k][1],again:()=>start(k),back:()=>{game.innerHTML='';pick.classList.remove('hide');badges()},
   onEnd:(ok,n)=>{const b=MZ.load('exam',{});const p=Math.round(ok/n*100);if(!(b[k]>=p)){b[k]=p;MZ.save('exam',b)}}})}
 document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>start(b.dataset.e));badges();

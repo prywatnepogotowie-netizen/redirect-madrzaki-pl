@@ -11,13 +11,13 @@
 </div>
 <div id="game" style="margin-top:16px"></div>
 </main>
-<script src="mz.js?v=4"></script><script src="mat-gen.js"></script>
+<script src="mz.js?v=5"></script><script src="mat-gen.js"></script>
 <script>
-const _q=new URLSearchParams(location.search);let K=+_q.get('kl')||MZ.load('kl',7);if(_q.get('kl'))MZ.save('kl',K);
+const _q=new URLSearchParams(location.search);let K=+_q.get('kl')||MZ.load('kl',6);if(_q.get('kl'))MZ.save('kl',K);
 const kl=document.getElementById('kl'),tp=document.getElementById('tp'),game=document.getElementById('game'),pick=document.getElementById('pick');
-function drawK(){kl.innerHTML=[4,5,6,7,8].map(k=>`<button class="chip ${k==K?'on':''}" data-k="${k}">Klasa ${k}</button>`).join('');
+function drawK(){kl.innerHTML=[4,5,6,7,8].map(k=>`<button class="chip ${k==K?'on':''}" data-k="${k}">Klasa ${k}${k>=7?MZ.lockBadge():''}</button>`).join('');
  kl.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{K=+b.dataset.k;MZ.save('kl',K);drawK();drawT()})}
-function drawT(){const best=MZ.load('best',{});const T=Object.keys(MAT[K].topics);
+function drawT(){if(K>=7&&!MZ.isPro()){tp.innerHTML=MZ.lockHTML('Matematyka klasy '+K+' – Mądrzaki Pro','Klasy 7–8 to cały materiał do egzaminu ósmoklasisty. Klasy 4–6 ćwiczysz za darmo.');return}const best=MZ.load('best',{});const T=Object.keys(MAT[K].topics);
  tp.innerHTML=[...T,'🎲 Mieszanka z całej klasy'].map(t=>{const b=best[K+'|'+t];return `<button class="card" style="cursor:pointer;text-align:left;font:inherit;color:inherit" data-t="${t}"><h3>${t}</h3><p>${b!=null?'Najlepszy wynik: '+b+'/10 '+(b>=9?'🏆':b>=7?'⭐':''):'Jeszcze nie ćwiczone'}</p></button>`}).join('');
  tp.querySelectorAll('button').forEach(b=>b.onclick=()=>start(b.dataset.t))}
 function start(t){const T=MAT[K].topics,keys=Object.keys(T);
@@ -61,7 +61,7 @@ drawK();drawT();
   const st=steps(q.textContent);if(!st)return;
   q.insertAdjacentHTML('afterend','<div class="mzh"><button type="button" class="btn sec" style="padding:6px 12px;font-size:14px;margin:6px 0">💡 Podpowiedź</button><div class="hide" style="background:#0b1324;border:1px dashed #22d3ee;border-radius:12px;padding:10px 12px;margin:6px 0;font-size:16px;line-height:1.7">'+st.map((s,i)=>'<div>'+(i+1)+'. '+s+'</div>').join('')+'</div></div>');
   const w=q.nextElementSibling;let k=0;const box=w.children[1],rows=[...box.children];
-  w.children[0].onclick=()=>{box.classList.remove('hide');rows.forEach((r,i)=>r.style.display=i<=k?'':'none');k++;w.children[0].textContent=k<rows.length?'💡 Następny krok':'💡 Wszystkie kroki';if(k>=rows.length)w.children[0].disabled=true}}
+  w.children[0].onclick=()=>{if(k===0&&!MZ.daily('hint',3)){box.classList.remove('hide');box.innerHTML=MZ.lockHTML('Podpowiedzi bez limitu – Mądrzaki Pro','Za darmo masz 3 podpowiedzi dziennie.');w.children[0].remove();return}box.classList.remove('hide');rows.forEach((r,i)=>r.style.display=i<=k?'':'none');k++;w.children[0].textContent=k<rows.length?'💡 Następny krok':'💡 Wszystkie kroki';if(k>=rows.length)w.children[0].disabled=true}}
  new MutationObserver(addHint).observe(document.getElementById('game'),{childList:true,subtree:true});
  let cur='anzan';
  function upd(){const qs=[...document.querySelectorAll('#game .q')];const q=qs[qs.length-1];const id=q?best(q.textContent):null;
