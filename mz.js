@@ -73,3 +73,4 @@ document.addEventListener('DOMContentLoaded',()=>{
  c.onpointerup=c.onpointercancel=()=>dn=false;
 });
 (function(){try{if(window.__bzHit)return;var s=document.createElement('script');s.src='/stat.js?v=1';s.defer=true;document.head.appendChild(s)}catch(e){}})();
+(function(){try{var f=document.createElement('script');f.src='/feedback.js?v=20261211';f.defer=true;document.head.appendChild(f)}catch(e){}})();
