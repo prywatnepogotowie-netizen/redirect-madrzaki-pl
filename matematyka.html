@@ -4,14 +4,14 @@
 <link rel="stylesheet" href="mz.css"><link rel="icon" href="ikona.svg"></head><body>
 <main class="wrap">
 <div class="hero"><span class="pill">🧮 Matematyka szkolna</span><h1>Ćwicz matmę na swoim poziomie</h1><p class="mut">Wybierz klasę i temat. Każda seria to 10 nowych zadań z wyjaśnieniem. Ułamki wpisuj jako <b>3/4</b>, liczby dziesiętne z przecinkiem.</p></div>
-<a href="w-glowie.html" class="card" style="display:block;margin-bottom:10px;border-color:#db2777;background:linear-gradient(135deg,#3b0764,#500724)"><b>🧠 Chcesz liczyć szybciej w głowie?</b> <span class="mut">Japoński soroban, mnożenie liniami, triki →</span></a>
+<button id="mzHint" class="card" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-bottom:10px;border-color:#db2777;background:linear-gradient(135deg,#3b0764,#500724)"><b id="mzHintT">🧠 Chcesz liczyć szybciej w głowie?</b> <span class="mut" id="mzHintS">Japoński soroban, mnożenie liniami, triki – otworzy się obok →</span></button>
 <div id="pick">
  <h2>1. Klasa</h2><div class="chips" id="kl"></div>
  <h2>2. Temat</h2><div class="grid" id="tp"></div>
 </div>
 <div id="game" style="margin-top:16px"></div>
 </main>
-<script src="mz.js?v=3"></script><script src="mat-gen.js"></script>
+<script src="mz.js?v=4"></script><script src="mat-gen.js"></script>
 <script>
 const _q=new URLSearchParams(location.search);let K=+_q.get('kl')||MZ.load('kl',7);if(_q.get('kl'))MZ.save('kl',K);
 const kl=document.getElementById('kl'),tp=document.getElementById('tp'),game=document.getElementById('game'),pick=document.getElementById('pick');
@@ -26,4 +26,48 @@ function start(t){const T=MAT[K].topics,keys=Object.keys(T);
  MZ.quiz(game,t in T?qs:MZ.shuf(qs),{again:()=>start(t),back:()=>{game.innerHTML='';pick.classList.remove('hide');drawT()},
   onEnd:(ok)=>{const best=MZ.load('best',{});const k=K+'|'+t;if(!(best[k]>=ok)){best[k]=ok;MZ.save('best',best)}}})}
 drawK();drawT();
+</script><script>
+(function(){
+ const N={anzan:'🧮 Anzan – soroban w głowie',linie:'✖️ Mnożenie liniami',r11:'1️⃣1️⃣ Mnożenie przez 11',k5:'5️⃣ Kwadrat liczby kończącej się na 5',rozb:'🧩 Rozbijanie liczb',komp:'🎯 Do okrągłej i z powrotem',r5:'✋ Mnożenie przez 5, 25 i 50',wed:'🕉️ Liczby blisko 100',roz2:'⚖️ Symetrycznie wokół okrągłej',proc:'% Procenty w głowie'};
+ function best(tx){tx=tx.replace(/\s/g,'').replace(/[·×*]/g,'x').replace(/−/g,'-');
+  if(/%/.test(tx))return 'proc';
+  let m=tx.match(/^(\d+)\^?²|(\d+)\^2/);if(m){const a=+(m[1]||m[2]);return a%10===5?'k5':'rozb'}
+  m=tx.match(/(\d+)x(\d+)/);if(m){const a=+m[1],b=+m[2];
+   if(a===11||b===11)return 'r11';if([5,25,50].includes(a)||[5,25,50].includes(b))return 'r5';
+   if(a===b&&a%10===5)return 'k5';if(a>=88&&a<=112&&b>=88&&b<=112)return 'wed';
+   if(a!==b&&(a+b)%20===0&&Math.abs(a-b)<=20&&a>9)return 'roz2';
+   if(a>=10&&a<=99&&b>=10&&b<=99)return 'linie';return 'rozb'}
+  m=tx.match(/(\d+)([+-])(\d+)/);if(m){const b=+m[3],a=+m[1],eb=b%10,ea=a%10;
+   if([7,8,9].includes(eb)||(m[2]==='+'&&[8,9].includes(ea))||b%100>=95)return 'komp';return 'rozb'}
+  return null}
+ const f=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+ function steps(tx){tx=tx.replace(/\s/g,'').replace(/[·×*]/g,'x').replace(/−/g,'-');let m;
+  if(m=tx.match(/^(\d+)([+-])(\d+)/)){let a=+m[1],b=+m[3],op=m[2],sg=op==='+'?1:-1;
+   const p=10**(String(b).length-1),R=Math.ceil(b/p)*p;
+   if(R-b<=p/10*2&&R!==b&&b>=10){const r1=a+sg*R;return[`${f(b)} jest blisko ${f(R)}`,`${f(a)} ${op} ${f(R)} = ${f(r1)}`,`teraz ${op==='+'?'odejmij':'dodaj'} różnicę ${f(R-b)}: ${f(r1)} ${op==='+'?'−':'+'} ${f(R-b)} = ?`]}
+   const parts=[];String(b).split('').forEach((d,i,ar)=>{if(+d)parts.push(+d*10**(ar.length-1-i))});
+   let cur=a;const out=[`Rozbij ${f(b)} = ${parts.map(f).join(' + ')}`];
+   parts.forEach((q,i)=>{const nx=cur+sg*q;out.push(`${f(cur)} ${op==='+'?'+':'−'} ${f(q)} = ${i===parts.length-1?'?':f(nx)}`);cur=nx});return out}
+  if(m=tx.match(/(\d+)x(\d+)/)){let a=+m[1],b=+m[2];if(a<b)[a,b]=[b,a];
+   if(b===11&&a<100){const x=Math.floor(a/10),y=a%10;return[`× 11: rozsuń cyfry ${x} _ ${y}`,`w środek wpisz sumę ${x} + ${y} = ${x+y}${x+y>9?' (przenieś 1 do lewej)':''}`,'odczytaj wynik = ?']}
+   if([5,25,50].includes(b)){const k={5:[10,2],25:[100,4],50:[100,2]}[b];return[`× ${b} to to samo co × ${k[0]} : ${k[1]}`,`${f(a)} × ${k[0]} = ${f(a*k[0])}`,`${f(a*k[0])} : ${k[1]} = ?`]}
+   if(a===b&&a%10===5){const n=Math.floor(a/10);return[`${n} × ${n+1} = ${n*(n+1)}`,'dopisz na końcu 25','wynik = ?']}
+   if(b<10){const t=Math.floor(a/10)*10,o=a%10;return[`Rozbij ${a} = ${t} + ${o}`,`${t} × ${b} = ${t*b}`,`${o} × ${b} = ${o*b}`,`${t*b} + ${o*b} = ?`]}
+   if(a<100){const t=Math.floor(b/10)*10,o=b%10;return[`Rozbij ${b} = ${t} + ${o}`,`${a} × ${t} = ${a*t}`,`${a} × ${o} = ${a*o}`,`${a*t} + ${a*o} = ?`]}
+   return null}
+  if(m=tx.match(/(\d+)%z?(\d+)/)){const p=+m[1],n=+m[2];return[`10% z ${f(n)} = ${f(n/10)}`,`1% z ${f(n)} = ${f(n/100)}`,`${p}% złóż z tych kawałków = ?`]}
+  return null}
+ function addHint(){const qs=[...document.querySelectorAll('#game .q')];const q=qs[qs.length-1];if(!q||q.dataset.h)return;q.dataset.h=1;
+  const st=steps(q.textContent);if(!st)return;
+  q.insertAdjacentHTML('afterend','<div class="mzh"><button type="button" class="btn sec" style="padding:6px 12px;font-size:14px;margin:6px 0">💡 Podpowiedź</button><div class="hide" style="background:#0b1324;border:1px dashed #22d3ee;border-radius:12px;padding:10px 12px;margin:6px 0;font-size:16px;line-height:1.7">'+st.map((s,i)=>'<div>'+(i+1)+'. '+s+'</div>').join('')+'</div></div>');
+  const w=q.nextElementSibling;let k=0;const box=w.children[1],rows=[...box.children];
+  w.children[0].onclick=()=>{box.classList.remove('hide');rows.forEach((r,i)=>r.style.display=i<=k?'':'none');k++;w.children[0].textContent=k<rows.length?'💡 Następny krok':'💡 Wszystkie kroki';if(k>=rows.length)w.children[0].disabled=true}}
+ new MutationObserver(addHint).observe(document.getElementById('game'),{childList:true,subtree:true});
+ let cur='anzan';
+ function upd(){const qs=[...document.querySelectorAll('#game .q')];const q=qs[qs.length-1];const id=q?best(q.textContent):null;
+  if(id){cur=id;document.getElementById('mzHintT').textContent='💡 Najlepsza metoda do tego zadania: '+N[id];document.getElementById('mzHintS').textContent='Kliknij – lekcja otworzy się obok zadania →'}
+  else{cur='anzan';document.getElementById('mzHintT').textContent='🧠 Chcesz liczyć szybciej w głowie?';document.getElementById('mzHintS').textContent='Japoński soroban, mnożenie liniami, triki – otworzy się obok →'}}
+ new MutationObserver(upd).observe(document.getElementById('game'),{childList:true,subtree:true});
+ document.getElementById('mzHint').onclick=()=>MZ.side('w-glowie.html?embed=1&m='+cur,N[cur]);
+})();
 </script></body></html>

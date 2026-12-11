@@ -15,7 +15,7 @@
 <div class="card" style="margin-top:16px"><h3>⚡ Sprint 60 sekund</h3><p class="mut">Zadania ze wszystkich metod. Ile zdążysz? Rekord: <b id="rec">–</b></p><button class="btn" id="sprint">Start</button></div></div>
 <div id="view" class="hide"></div>
 </main>
-<script src="mz.js?v=3"></script>
+<script src="mz.js?v=4"></script>
 <script>
 const R=MZ.rnd,$=id=>document.getElementById(id);
 // ——— soroban SVG ———
@@ -147,4 +147,5 @@ function sprint(){$('list').classList.add('hide');const v=$('view');v.classList.
  show();const tm=setInterval(()=>{left--;const b=q.querySelector('.big');if(b)b.textContent='⏱ '+left+'s';if(left<=0){clearInterval(tm);const r=MZ.load('sprint',0);if(ok>r)MZ.save('sprint',ok);
   q.innerHTML=`<div class="card"><div class="big">${ok} zadań</div><p>${ok>r?'🏆 Nowy rekord!':'Rekord: '+r}</p><button class="btn" id="ag">Jeszcze raz</button></div>`;$('ag').onclick=sprint}},1000)}
 $('sprint').onclick=sprint;list();
+(function(){const m=new URLSearchParams(location.search).get('m');if(m&&M.find(x=>x.id===m))open(m)})();
 </script></body></html>
