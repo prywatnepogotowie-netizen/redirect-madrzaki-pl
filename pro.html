@@ -47,7 +47,7 @@ label.chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:1
 <label class="f" for="em">E-mail (tu wyślemy kod i fakturę)</label><input class="t" id="em" type="email" autocomplete="email" placeholder="np. rodzic@poczta.pl">
 <div class="tabs"><button class="btn" id="tO" type="button">Osoba prywatna</button><button class="btn sec" id="tF" type="button">Firma (faktura na NIP)</button></div>
 <div id="fO"><label class="f" for="im">Imię</label><input class="t" id="im" autocomplete="given-name"><label class="f" for="nz">Nazwisko</label><input class="t" id="nz" autocomplete="family-name"></div>
-<div id="fF" class="hide"><label class="f" for="fn">Nazwa firmy</label><input class="t" id="fn"><label class="f" for="np">NIP</label><input class="t" id="np" inputmode="numeric"><label class="f" for="ul">Ulica i numer</label><input class="t" id="ul"><label class="f" for="kp">Kod pocztowy</label><input class="t" id="kp"><label class="f" for="mi">Miasto</label><input class="t" id="mi"></div>
+<div id="fF" class="hide"><label class="f" for="fn">Nazwa firmy</label><input class="t" id="fn"><label class="f" for="np">NIP <small>(wpisz – resztę uzupełnimy sami)</small></label><input class="t" id="np" inputmode="numeric" placeholder="np. 9452286086"><small id="npinfo" style="display:block;margin:4px 0 6px;font-size:13px"></small><label class="f" for="ul">Ulica i numer</label><input class="t" id="ul"><label class="f" for="kp">Kod pocztowy</label><input class="t" id="kp"><label class="f" for="mi">Miasto</label><input class="t" id="mi"></div>
 <label class="chk"><input type="checkbox" id="c1"> <span>Akceptuję <a href="regulamin.html" target="_blank">Regulamin</a>.</span></label>
 <label class="chk"><input type="checkbox" id="c2"> <span>Chcę dostać dostęp od razu i wiem, że po jego udostępnieniu tracę prawo odstąpienia od umowy (art. 38 ust. 1 pkt 13 ustawy o prawach konsumenta).</span></label>
 <button class="btn" id="buy" style="width:100%;margin-top:6px">Zamawiam i płacę</button><div class="err" id="err"></div>
@@ -89,4 +89,8 @@ $('akt').onclick=()=>act($('kod').value,$('kerr'));
    if(d.status==='paid'&&d.code){await act(d.code,$('kerr'));history.replaceState(null,'','pro.html');$('status').insertAdjacentHTML('beforeend','<p class="mut">Kod wysłaliśmy też e-mailem razem z fakturą – przyda się na innych urządzeniach.</p>');return}}catch(e){}
   await new Promise(r=>setTimeout(r,3000))}
  $('status').innerHTML='<div class="card" style="margin-bottom:14px"><h3>Płatność jeszcze się księguje</h3><p>Kod przyjdzie e-mailem w ciągu kilku minut. Wpisz go niżej w polu „Masz już kod?”.</p></div>'})();
-</script></body></html>
+</script><script>document.getElementById('np').addEventListener('input',function(){var n=this.value.replace(/\D/g,""),inf=document.getElementById('npinfo');if(n.length!==10){inf.textContent="";return}
+ inf.textContent="⏳ Szukam firmy w białej liście VAT…";fetch("https://djysqborsvrfdjgjbehm.supabase.co/functions/v1/bystrzaki?a=nip&n="+n).then(function(r){return r.json()}).then(function(d){
+ if(!d.ok){inf.textContent="Nie znaleźliśmy firmy – wpisz dane ręcznie.";return}
+ document.getElementById('fn').value=d.nazwa||"";document.getElementById('ul').value=d.ulica||"";document.getElementById('kp').value=d.kod||"";document.getElementById('mi').value=d.miasto||"";inf.textContent="✅ Dane pobrane z białej listy VAT – sprawdź i ewentualnie popraw."}).catch(function(){inf.textContent="Nie udało się pobrać – wpisz dane ręcznie."})});</script>
+</body></html>
